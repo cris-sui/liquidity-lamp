@@ -41,12 +41,15 @@ container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-s
 .wl-row button[aria-pressed=true] .nm{font-weight:700}
 .wl-row .nm.lat{font-size:11.5px;line-height:17.5px;letter-spacing:-.03em}
 .wl-row .wl-plate{width:24px;height:24px;font-size:15px;margin-bottom:7px}
-.wl-row .big{padding-bottom:4px}
-.wl-row .big .wl-plate{margin-bottom:3px}
-.wl-row .sz{font-size:15.5px;line-height:21px;white-space:nowrap}
 .wl-det{font-size:14.5px;line-height:1.6;background:#fff;padding:9px 12px!important;margin-top:-16px!important}
 .wl-rt{font-size:14px;line-height:1.5;font-weight:700;margin-bottom:-2px!important}
-.wl-cmp{font-size:14.5px;line-height:1.6;margin-top:-6px!important}
+.wl-v{width:100%;border-collapse:collapse;margin-top:-2px!important}
+.wl-v th,.wl-v td{padding:6px 0;border-top:1px solid #C6D6DE;font-size:14.5px;line-height:1.45;font-weight:400;text-align:right;vertical-align:baseline;white-space:nowrap}
+.wl-v th:first-child{text-align:left}
+.wl-v td,.wl-v th+th{padding-left:12px}
+.wl-v thead th{border-top:0;padding:0 0 5px;font-size:12.5px;color:var(--mute)}
+.wl-v .wl-n{font-size:17px;line-height:1.1}
+.wl-cmp{font-size:14.5px;line-height:1.6;margin-top:-4px!important}
 .wl .wl-more{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;border-top:1px solid #B9CBD5;border-bottom:1px solid #B9CBD5;font-size:14px;line-height:1.5;text-align:left}
 .wl-more b{white-space:nowrap}
 .wl-plate.ref{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 .13em var(--water)}
@@ -88,7 +91,7 @@ container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-s
 .wl-old:empty{display:none}
 .wl-old{padding-top:10px!important;font-weight:700}
 @container (max-width:345px){.wl-row .nm{font-size:12px;letter-spacing:-.03em}}
-@container (max-width:345px){.wl-t thead th{font-size:12px}.wl-t .wl-n{font-size:18px}.wl-t td{font-size:13px}.wl-row .nm.lat{font-size:10px}.wl-row .sz{font-size:13px}}
+@container (max-width:345px){.wl-t thead th{font-size:12px}.wl-t .wl-n{font-size:18px}.wl-t td{font-size:13px}.wl-row .nm.lat{font-size:10px}.wl-v th,.wl-v td{font-size:13.5px}.wl-v thead th{font-size:11.5px}.wl-v .wl-n{font-size:16px}}
 @container (min-width:560px){.wl-row .nm{font-size:15px}.wl-top{padding-top:28px}.wl-sign .wl-plate{width:112px;height:112px;font-size:74px}.wl-since{font-size:17px}}
 </style>
 
@@ -169,13 +172,12 @@ const S = (t, at, k) => { const e = document.createElementNS('http://www.w3.org/
 const M = (e, s, f, w) => { e.setAttribute('data-source', s); e.setAttribute('data-field', f); if (w) e.setAttribute('data-where', w); return e; };
 const r1 = (x) => Math.round(x * 10) / 10, sp = (s) => (/[A-Za-z0-9]$/.test(s) ? s + ' ' : s); // 英文名后面空一格
 const NUM = '"WlNum","Avenir Next",Arial,sans-serif', INK = '#0A2A3F', MUTE = '#557182', WATER = '#0E5E92', MID = '#93C6E2', DRY = '#E5AA1F', MUD = '#F1E2B6', SEAM = '#D0B266', LINE = '#D3DFE5', PLATE = {好: '', 中: ' mid', 差: ' bad'}, HUE = {好: WATER, 中: MID, 差: DRY};
-// 一排一类。at 是每个水箱站第几格，中间空半格把两种东西分开。size 那排按平常的大小定宽窄
+// 一排一类。at 是每个水箱站第几格，中间空半格把两种东西分开
 const STOCK = ['NV', 'MU', 'ANT', 'SX', 'AP']; // 个股按 2026 年 12 月的成交额排。没满 60 周的先不上，后面的递补，一共上三只
 const REF = ['EU', 'JP', 'CN', 'SI'], VENUE = ['BN', 'OK', 'BY', 'HL'];
 const board = (lit) => [
-  {t: '加密：两个币的现货', m: ['BTC', 'ETH']},
-  {t: '四个交易所的全部永续：大的画宽，小的画窄', m: VENUE, size: true},
-  {t: '股票：三个股指，三只成交额最大的美股', m: ['ES', 'NQ', 'RTY', ...STOCK.filter(lit).slice(0, 3)], stock: true},
+  {t: '加密：两个币的现货，四个交易所的全部永续', m: ['BTC', 'ETH', 'BN', 'OK', 'BY', 'HL'], at: [0, 1, 2.3, 3.3, 4.3, 5.3]},
+  {t: '股票：三个股指，三只成交额最大的美股', m: ['ES', 'NQ', 'RTY', ...STOCK.filter(lit).slice(0, 3)]},
   {t: '美债和商品', m: ['ZN', 'GC', 'CL', 'NG'], at: [0, 1.5, 2.5, 3.5]},
   {t: '参考，不算进整体', m: REF, ref: true}];
 const real = (lit) => board(lit).filter((r) => !r.ref).flatMap((r) => r.m), litIn = (lights) => { const s = new Set(lights.filter((r) => r.light).map((r) => r.market)); return (m) => s.has(m); };
@@ -374,25 +376,14 @@ dash.draw('moves', (el) => {
 dash.draw('gauge', (el) => {
   const now = rows('now'); if (!now.length) { el.replaceChildren('—'); return; }
   const W = el.clientWidth, tall = W > 480, plot = tall ? 144 : 105, top = 150, foot = tall ? 60 : 56, HH = plot + foot, staff = 44, x0 = staff + 5, step = (W - x0) / 6.3, bw = Math.min(step - 7, 72), fs = tall ? 24 : r1(Math.min(20, (bw - 4) / 1.75));
-  const Y = (p) => r1((1 - Math.min(p, top) / top) * plot), many = 25; // many：交易所那排，标签下面多出来的一行数字有多高
-  // 每个水箱占哪一段。一般的一样宽。交易所按平常要成交多少分宽窄，高低还是水位，蓝色面积就是现在要成交多少。太窄、写不下数字的，数字放右边
-  const lay = (line) => {
-    if (!line.size) return line.m.map((m, i) => { const x = x0 + step * (line.at ? line.at[i] : i); return {x: r1(x), w: r1(step), bx: r1(x + (step - bw) / 2), bw: r1(bw), out: 0}; });
-    const q = line.m.map((m) => now.find((r) => r.market === m) || {}), size = q.map((r) => r.normal_yi || 1), sum = size.reduce((a, b) => a + b, 0), word = q.map((r) => String(r.pct || 0).length * .585 * fs), pad = 7, out = q.map(() => 0); let bar;
-    for (let n = 0; n <= q.length; n++) {
-      const room = W - x0 - 2 * pad * q.length - out.reduce((a, b) => a + b, 0); bar = size.map((v) => v / sum * room);
-      const i = bar.findIndex((v, j) => !out[j] && v < word[j] + 5); if (i < 0) break; out[i] = word[i] + 5;
-    }
-    let x = x0; return bar.map((v, i) => { const c = {x: r1(x), w: r1(v + out[i] + 2 * pad), bx: r1(x + pad), bw: r1(v), out: out[i]}; x += v + out[i] + 2 * pad; return c; });
-  };
+  const Y = (p) => r1((1 - Math.min(p, top) / top) * plot), spot = (row, i) => x0 + step * (row.at ? row.at[i] : i), X = (row, i) => r1(spot(row, i) + (step - bw) / 2);
   const kids = [], btns = []; let more = null;
   const held = el.contains(document.activeElement) ? document.activeElement : null, at = held ? [...el.querySelectorAll('.wl-row button')].indexOf(held) : -1, onMore = held && held.classList.contains('wl-more');
-  board(lit1).forEach((line) => {
-    const row = line.m, ref = !!line.ref, big = !!line.size, cell = lay(line), HL = HH + (big ? 2 * many : 0);
+  board(lit1).forEach((line, k) => {
+    const row = line.m, ref = !!line.ref;
     if (ref) { const b = H('button', 'wl-more', [H('span', '', '参考：' + row.map((m) => (now.find((q) => q.market === m) || {name: m}).name).join('、')), H('b', '', open ? '收起' : '展开')], {type: 'button', 'aria-expanded': String(open)}); b.onclick = () => { open = !open; if (!open && REF.includes(pick)) pick = 'BTC'; redraw(); }; kids.push(b); more = b; if (!open) return; }
-    const s = S('svg', {viewBox: `0 0 ${W} ${HL}`, height: HL, 'aria-hidden': 'true'}), box = H('div', 'wl-row', ''), end = cell[row.length - 1], wide = r1(end.x + end.w);
-    row.forEach((m, i) => { if (m === pick) s.append(S('rect', {x: cell[i].x, y: -7, width: cell[i].w, height: HL + 7, fill: '#fff'})); });
-    if (big) ['要成交', '只算币'].forEach((t, i) => { const y = HL - (2 - i) * many - 1; s.append(S('path', {d: `M0 ${y}H${W}`, stroke: '#C6D6DE', 'stroke-width': 1}), S('text', {x: 0, y: y + 17.5, 'font-size': tall ? 14 : 13, fill: MUTE}, t)); });
+    const s = S('svg', {viewBox: `0 0 ${W} ${HH}`, height: HH, 'aria-hidden': 'true'}), box = H('div', 'wl-row', ''), wide = r1(spot(line, row.length - 1) + step);
+    row.forEach((m, i) => { if (m === pick) s.append(S('rect', {x: r1(spot(line, i)), y: -7, width: r1(step), height: HH + 7, fill: '#fff'})); });
     // 尺：每一格 E 是 20%
     s.append(S('rect', {x: 0, y: 0, width: staff, height: plot, fill: '#fff'}));
     for (let p = 0; p < top; p += 20) {
@@ -403,7 +394,7 @@ dash.draw('gauge', (el) => {
     }
     [120, 80].forEach((p) => s.append(S('text', {x: staff - 17, y: Y(p) + 5, 'text-anchor': 'end', 'font-family': NUM, 'font-weight': 700, 'font-size': 13.5, fill: INK}, String(p))));
     row.forEach((m, i) => {
-      const {bx: x, bw, out} = cell[i], r = now.find((q) => q.market === m), mid = r1(x + bw / 2);
+      const x = X(line, i), r = now.find((q) => q.market === m), mid = r1(x + bw / 2);
       if (!r || r.depth === null) { s.append(S('rect', {x: x + .75, y: Y(100), width: bw - 1.5, height: r1(plot - Y(100)), fill: 'none', stroke: MUTE, 'stroke-width': 1.5, 'stroke-dasharray': '4 4'}), S('text', {x: mid, y: plot - 25, 'text-anchor': 'middle', 'font-family': NUM, 'font-weight': 700, 'font-size': 26, fill: MUTE}, '?')); }
       else {
         const y = Y(r.depth), base = Y(100), g = S('g', {});
@@ -412,26 +403,27 @@ dash.draw('gauge', (el) => {
           if (!ref) for (let q = 94, n = 0; q > r.depth + 3; q -= [9, 14, 10][n++ % 3]) g.append(S('path', {d: `M${x} ${Y(q)}h${bw}`, stroke: SEAM, 'stroke-width': n % 2 ? 1 : 2}));
         }
         g.append(S('rect', {x, y, width: bw, height: r1(plot - y), fill: ref ? '#BCD8E7' : WATER}), S('rect', {x, y, width: bw, height: ref ? 2 : 3, fill: ref ? WATER : '#8CCBEA'}));
-        g.append(M(S('text', {x: out ? r1(x + bw + 4) : mid, y: plot - 9, 'text-anchor': out ? 'start' : 'middle', 'font-family': NUM, 'font-weight': 700, 'font-size': fs, fill: ref || out ? INK : '#fff'}, String(r.pct)), 'now', 'pct', 'market=' + m)); s.append(g);
+        g.append(M(S('text', {x: mid, y: plot - 9, 'text-anchor': 'middle', 'font-family': NUM, 'font-weight': 700, 'font-size': fs, fill: ref ? INK : '#fff'}, String(r.pct)), 'now', 'pct', 'market=' + m)); s.append(g);
       }
-      const coin = big && now.find((q) => q.market === m + 'C'), low = big && r && r.recent_short && coin ? [M(H('span', 'wl-n sz', r.recent_short), 'now', 'recent_short', 'market=' + m), M(H('span', 'wl-n sz', String(coin.pct)), 'now', 'pct', 'market=' + m + 'C')] : [];
-      const light = r ? r.light : '无', lamp = H('span', 'wl-plate' + (!r || r.depth === null ? ' no' : (ref ? ' ref' : '') + PLATE[light]), light), b = H('button', big ? 'big' : '', [H('span', 'nm' + (r && r.name.length > 6 ? ' lat' : ''), r ? r.name : m), lamp, ...low], r ? {type: 'button', 'aria-pressed': String(m === pick), 'aria-label': r.depth === null ? r.name + '，刚上市，还没有灯' : `${r.full}，${light}，水位 ${r.pct}${low.length ? `，动 1% 要成交 ${r.recent_text}，只算币水位 ${coin.pct}` : ref ? '，只作参考' : ''}`} : {type: 'button', 'aria-label': m});
-      if (r) M(lamp, 'now', 'light', 'market=' + m);
-      b.style.left = cell[i].x + 'px'; b.style.width = cell[i].w + 'px'; b.onclick = () => { if (r) choose(m); }; btns.push(b);
+      const light = r ? r.light : '无', b = H('button', '', [H('span', 'nm' + (r && r.name.length > 6 ? ' lat' : ''), r ? r.name : m), H('span', 'wl-plate' + (!r || r.depth === null ? ' no' : (ref ? ' ref' : '') + PLATE[light]), light)], r ? {type: 'button', 'aria-pressed': String(m === pick), 'aria-label': r.depth === null ? r.name + '，刚上市，还没有灯' : `${r.full}，${light}，水位 ${r.pct}${ref ? '，只作参考' : ''}`} : {type: 'button', 'aria-label': m});
+      if (r) M(b.lastChild, 'now', 'light', 'market=' + m);
+      b.style.left = r1(spot(line, i)) + 'px'; b.style.width = r1(step) + 'px'; b.onclick = () => { if (r) choose(m); }; btns.push(b);
     });
     [120, 80].forEach((p) => s.append(S('path', {d: `M${x0} ${Y(p)}H${wide}`, stroke: '#fff', 'stroke-width': 3.5, 'stroke-opacity': .85}), S('path', {d: `M${x0} ${Y(p)}H${wide}`, stroke: INK, 'stroke-width': 1.75})));
     s.append(S('path', {d: `M0 ${plot}H${wide}`, stroke: INK, 'stroke-width': 2}));
     box.append(s, ...btns.slice(-row.length)); kids.push(H('p', 'wl-rt', line.t), box);
     if (row.includes(pick)) kids.push(H('p', 'wl-det', about(cur())));
     // 成交额排得进去、但还没有灯的，说清楚谁在替它
-    if (line.stock) {
+    if (k === 1) {
       const up = row.slice(3), rank = (m) => '一二三四五'[STOCK.indexOf(m)], sub = up.filter((m) => STOCK.indexOf(m) > 2), wait = STOCK.slice(0, STOCK.indexOf(up[up.length - 1])).filter((m) => !lit1(m)).map(get).filter((r) => r && r.ready);
       if (wait.length && sub.length) kids.push(H('p', 'wl-cmp', sp(wait.map((r) => r.name).join('、')) + '的成交额排第' + wait.map((r) => rank(r.market)).join('、第') + '，刚上市，满 60 周才有灯（最早 ' + wait.map((r) => month(r.ready)).join('、') + '），先由' + sub.map((m) => { const s = get(m).name; return '第' + rank(m) + '名' + (/^[A-Za-z]/.test(s) ? ' ' : '') + sp(s); }).join('、') + '补上。'));
     }
-    // 水位只跟自己比，所以并排看高低会看错：HYPE 比币安高，其实浅得多
-    if (big) {
-      const v = row.map(get).filter((x) => x && x.pct !== undefined), up = v.filter((x) => { const c = get(x.market + 'C'); return c && x.depth - c.depth >= 10; }).map((x) => x.name);
-      kids.push(H('p', 'wl-cmp', [H('b', '', '比谁深，看蓝色有多大，不看谁高。'), '宽窄是平常有多大，高低是现在剩几成。']), H('p', 'wl-cmp', '要成交：所有合约都动 1%，合计要多少美元。只算币：去掉股票和商品合约后的水位' + (up.length ? '，' + sp(up.join('、')) + '就是被它们抬上来的。' : '。')));
+    // 四个交易所摆在一起比：同样都动 1%，谁要成交得多，谁就深。再看看只算币是什么样
+    if (k === 0) {
+      const v = VENUE.map(get).filter((x) => x && x.recent_text).sort((x, y) => y.recent_yi - x.recent_yi), only = v.map((x) => get(x.market + 'C')); if (!v.length || !only.every(Boolean)) return;
+      const n = (x, f, t) => H('td', '', M(H('span', 'wl-n', t), 'now', f, 'market=' + x.market)), up = v.filter((x, i) => x.depth - only[i].depth >= 10).map((x) => x.name);
+      const t = H('table', 'wl-v', [H('thead', '', H('tr', '', ['全部合约都动 1%', '要成交（美元）', '水位', '只算币'].map((q) => H('th', '', q)))), H('tbody', '', v.map((x, i) => H('tr', '', [H('th', '', x.name), n(x, 'recent_text', x.recent_short), n(x, 'pct', String(x.pct)), n(only[i], 'pct', String(only[i].pct))])))]);
+      kids.push(t); if (up.length) kids.push(H('p', 'wl-cmp', sp(up.join('、')) + '的水位，是股票和商品合约抬上来的。'));
     }
   });
   el.replaceChildren(...kids); if (at >= 0 && btns[at]) btns[at].focus(); else if (onMore && more) more.focus();
