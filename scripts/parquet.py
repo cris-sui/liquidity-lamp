@@ -1,5 +1,5 @@
 """只用标准库读一个简单的 parquet 文件（Bybit 的公开存档就是这种）。装了 pyarrow 就用 pyarrow。"""
-import io, json, struct, subprocess, base64
+import base64, ctypes, io, json, struct, subprocess
 
 
 def read(blob, want):
@@ -26,15 +26,11 @@ def read_many(blobs, want):
 
 def unzstd(frames):
     """frames: [(压缩数据, 压缩方式)]，方式 6 是 zstd，0 是没压缩"""
-    todo = [f for f, codec in frames if codec == 6]
-    try:
-        from compression import zstd            # Python 3.14 起自带
-        done = [zstd.decompress(f) for f in todo]
-    except ImportError:
-        js = ("const z=require('zlib');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write("
-              "JSON.stringify(JSON.parse(s).map(x=>z.zstdDecompressSync(Buffer.from(x,'base64')).toString('base64')))))")
-        out = subprocess.run(['node', '-e', js], input=json.dumps([base64.b64encode(f).decode() for f in todo]), capture_output=True, text=True, check=True).stdout if todo else '[]'
-        done = [base64.b64decode(x) for x in json.loads(out)]
+    todo = [f for f, codec in frames if codec == 6]; done = []
+    for way in (by_python, by_system, by_node):       # 有哪个用哪个，都不用另外装
+        try: done = way(todo) if todo else []; break
+        except (ImportError, OSError): continue
+    else: raise ValueError('解不开 zstd：换 Python 3.14，或者装 Node 22.15 以上')
     done = iter(done)
     res = []
     for f, codec in frames:
@@ -42,6 +38,34 @@ def unzstd(frames):
             raise ValueError(f'没见过的压缩方式 {codec}，请装 pyarrow')
         res.append(next(done) if codec == 6 else f)
     return res
+
+
+def by_python(todo):      # Python 3.14 起自带
+    from compression import zstd
+    return [zstd.decompress(f) for f in todo]
+
+
+def by_system(todo):      # 系统里的 libzstd，Ubuntu、Debian、Amazon Linux 都有
+    lib = ctypes.CDLL('libzstd.so.1'); size = ctypes.c_size_t; out = []
+    lib.ZSTD_getFrameContentSize.restype = ctypes.c_ulonglong; lib.ZSTD_getFrameContentSize.argtypes = [ctypes.c_char_p, size]
+    lib.ZSTD_decompress.restype = size; lib.ZSTD_decompress.argtypes = [ctypes.c_char_p, size, ctypes.c_char_p, size]
+    lib.ZSTD_isError.argtypes = [size]
+    for f in todo:
+        n = lib.ZSTD_getFrameContentSize(f, len(f))
+        for room in [n] if n < 1 << 31 else [len(f) * k + 1024 for k in (16, 256, 4096)]:     # 没写明多大的，就从小往大试
+            box = ctypes.create_string_buffer(max(room, 1)); got = lib.ZSTD_decompress(box, room, f, len(f))
+            if not lib.ZSTD_isError(got): break
+        else: raise ValueError('这份 zstd 数据是坏的')
+        out.append(box.raw[:got])
+    return out
+
+
+def by_node(todo):
+    js = ("const z=require('zlib');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write("
+          "JSON.stringify(JSON.parse(s).map(x=>z.zstdDecompressSync(Buffer.from(x,'base64')).toString('base64')))))")
+    out = subprocess.run(['node', '-e', js], input=json.dumps([base64.b64encode(f).decode() for f in todo]), capture_output=True, text=True)
+    if out.returncode: raise OSError('Node 太旧')
+    return [base64.b64decode(x) for x in json.loads(out.stdout)]
 
 
 class Thrift:

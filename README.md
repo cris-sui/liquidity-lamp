@@ -32,9 +32,33 @@
 
 把仓库地址，或者整个压缩包，发给它，说一句：「先读 AGENTS.md，再接着做。」规则、数据来源、踩过的坑、你定过的事，都写在里面。
 
+## 放到自己的服务器上（亚马逊 VPS 之类，可选）
+
+跟 GitHub 各跑各的，开一个就够。服务器要是 Linux，带 Python 3.9 以上，不用装别的：亚马逊的 Ubuntu 和 Amazon Linux 2023 直接能用。跑一次两三分钟，占内存 110 MB 左右，最小的机型也够。
+
+登录服务器，贴一行。仓库已经传到 GitHub、设成公开的，用这行：
+
+```
+curl -L https://github.com/你的用户名/liquidity-lamp/archive/refs/heads/main.tar.gz | tar xz && bash liquidity-lamp-main/vps/install.sh
+```
+
+没传 GitHub 的，先把压缩包传到服务器，再用这行：
+
+```
+python3 -m zipfile -e liquidity-lamp.zip . && bash liquidity-lamp/vps/install.sh
+```
+
+它先把每个网站试取一遍，再设好每周二早上的定时、一个网页、一个推送频道，最后打印网址和频道名。
+
+- **网页打不开**：去亚马逊后台给这台机器放行 TCP 8787。Lightsail 在实例的 Networking → IPv4 Firewall → Add rule，EC2 在安全组的入站规则。
+- **浏览器写着「不安全」**：地址是 http 开头，没有域名证书，所以会这样标。页面里没有要填的东西，不碍事。
+- **推送**：手机装 ntfy，不用注册，订阅它打印的频道名。想推到 Telegram，就在 `vps/settings` 里填机器人的 token 和你的 chat id，再跑 `python3 vps/lamp.py push` 试推一条。
+- **换了 IP**：再跑一次 `bash vps/install.sh`。不要了：`bash vps/install.sh remove`。
+- 服务器坏了、退租了，上面的东西就没了，GitHub 那份备份要留着。
+
 ## 在自己电脑上跑
 
-要有 Node 22.15 以上和 Python 3.12 以上，不用装别的：
+Linux 带 Python 3.9 以上就行。Mac 和 Windows 要 Python 3.14，或者另装 Node 22.15 以上。最后那步核对要有 Node。
 
 ```
 python3 scripts/update.py --force     # 取数、写入、写简报，两三分钟

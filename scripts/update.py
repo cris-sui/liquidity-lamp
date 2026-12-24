@@ -9,7 +9,7 @@
 
 每个市场、每条规则的来历，看 AGENTS.md。
 """
-import argparse, collections, concurrent.futures as cf, datetime as dt, io, json, math, os, re, statistics as st, sys, threading, time, urllib.request as ur, zipfile
+import argparse, collections, concurrent.futures as cf, datetime as dt, io, json, math, os, re, ssl, statistics as st, sys, threading, time, urllib.request as ur, zipfile
 from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
@@ -42,6 +42,8 @@ LINK = os.environ.get('PAGE_URL') or 'https://claude.ai/artifact/Q4xMRnZkcuaVPUM
 
 # ---------------------------------------------------------------- 取数
 AGENT = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'}
+HUB = 'https://huggingface.co/'
+WEB = ur.build_opener(ur.HTTPSHandler(context=ssl.create_default_context()))     # 两万多次下载共用一份证书，省一大半运算
 
 
 def get(url, body=None, tries=5, quiet=(404,)):
@@ -50,7 +52,9 @@ def get(url, body=None, tries=5, quiet=(404,)):
     for k in range(tries):
         try:
             head = {**AGENT, **({'Content-Type': 'application/json'} if body else {})}
-            return ur.urlopen(ur.Request(url.replace('//query1.', '//query2.') if k % 2 else url, json.dumps(body).encode() if body else None, head), timeout=40).read()
+            ask = ur.Request(url.replace('//query1.', '//query2.') if k % 2 else url, json.dumps(body).encode() if body else None, head)
+            if url.startswith(HUB) and os.environ.get('HF_TOKEN'): ask.add_unredirected_header('Authorization', 'Bearer ' + os.environ['HF_TOKEN'])     # 钥匙只给这一家，跳转也不带走
+            return WEB.open(ask, timeout=40).read()
         except Exception as e:
             code = getattr(e, 'code', 0)
             if code in quiet: return None
@@ -165,16 +169,13 @@ def okx(over, end):
 
 def bybit(over, end):
     """Bybit 官方接口在美国打不开，用 Hugging Face 上的公开存档"""
-    hub = 'https://huggingface.co/'; repo = 'datasets/rogerdehe/klines-bybit'; key = os.environ.get('HF_TOKEN')
-    if key: AGENT['Authorization'] = f'Bearer {key}'
-    try:
-        files = [f['path'] for f in json.loads(get(f'{hub}api/{repo}/tree/main/futures/1d?limit=1000')) if f['path'].endswith('.parquet')]; base = lambda n: n.split('_')[0]
-        files = [f for f in files if base(f.split('/')[-1]) not in STABLE]
-        with cf.ThreadPoolExecutor(12) as ex: blobs = list(ex.map(lambda f: get(f'{hub}{repo}/resolve/main/{quote(f)}'), files))
-    finally: AGENT.pop('Authorization', None)
-    X = {}
-    for f, r in zip(files, parquet.read_many(blobs, ['date', 'high', 'low', 'volume'])):
-        X[f.split('/')[-1]] = {d: (h, l, v * (h + l) / 2) for d, h, l, v in ((dt.datetime.fromtimestamp(t / 1e9, UTC).date(), h, l, v) for t, h, l, v in zip(r['date'][-60:], r['high'][-60:], r['low'][-60:], r['volume'][-60:]))}
+    repo = 'datasets/rogerdehe/klines-bybit'; base = lambda n: n.split('_')[0]; X = {}
+    files = [f['path'] for f in json.loads(get(f'{HUB}api/{repo}/tree/main/futures/1d?limit=1000')) if f['path'].endswith('.parquet')]; files = [f for f in files if base(f.split('/')[-1]) not in STABLE]
+    for i in range(0, len(files), 40):      # 每次四十个文件，读完就扔，小服务器的内存也够
+        part = files[i:i + 40]
+        with cf.ThreadPoolExecutor(12) as ex: blobs = list(ex.map(lambda f: get(f'{HUB}{repo}/resolve/main/{quote(f)}'), part))
+        for f, r in zip(part, parquet.read_many(blobs, ['date', 'high', 'low', 'volume'])):
+            X[f.split('/')[-1]] = {d: (h, l, v * (h + l) / 2) for d, h, l, v in ((dt.datetime.fromtimestamp(t / 1e9, UTC).date(), h, l, v) for t, h, l, v in zip(r['date'][-60:], r['high'][-60:], r['low'][-60:], r['volume'][-60:]))}
     return total(X, by_weekend(base), over, end, 300)
 
 

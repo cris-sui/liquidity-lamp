@@ -17,6 +17,8 @@
 4. 个股放成交额最大的三只。刚上市、没满 60 周的先不上，由后面名次递补，等它有数据了再换回来。
 5. 每两周更新一次，每次推一条简报，灯没变也推。
 6. 不要的：恒生、中国商品期货、外汇（没有干净的成交额）。东西宁少勿多，加市场前先问。
+7. 四个交易所的水箱按真实大小画：宽窄是平常要成交多少，高低是水位，蓝色面积就是现在要成交多少。原来四个画得一样宽，看着像 HYPE 比币安深，其实币安深五倍。
+8. Claude 那边是主的，这个仓库是备份，两边都开着。
 
 ## 怎么算（规则）
 
@@ -42,10 +44,13 @@
 | `data/old.json` | 2020 年到 2025 年 7 月初，不再变 |
 | `data/weeks.json` | 2025 年 7 月 7 日以后，一周一行，更新只往这里加 |
 | `scripts/update.py` | 取数、核对、写入、写简报。有哪些用法，写在文件开头 |
-| `scripts/parquet.py` | 读 Bybit 存档用的小工具 |
+| `scripts/parquet.py` | 读 Bybit 存档用的小工具。解压依次试 Python 3.14 自带的、系统的 libzstd、Node |
 | `scripts/build.py` | 合成 index.html |
 | `scripts/numbers.js`、`scripts/check.py` | 核对页面上的每个数字 |
 | `.github/workflows/update.yml` | GitHub 每周二启动，满两周才更新；手动运行默认是试跑，数据不动 |
+| `vps/install.sh` | 装到自己的 Linux 服务器：定时、网页、推送。跟 GitHub 各跑各的 |
+| `vps/lamp.py` | 服务器上真正干活的：调 update.py 和 build.py，开网页，推 ntfy 或 Telegram |
+| `vps/settings` | 装的时候生成，里面有网址暗号和推送钥匙，只留在服务器上，不要传到仓库 |
 | `brief.txt` | 最近一条简报 |
 | `.nojekyll` | 告诉 GitHub Pages 原样放上去，不用加工 |
 
@@ -78,6 +83,7 @@ EU、JP、CN、SI 只作参考，不算进整体，页面上默认收起。
 - 雅虎的 SI=F 指的是快到期的那张合约，成交量小得离谱，不能用。
 - 换月那几周，雅虎给的成交量会忽大忽小，核对的时候要放过。
 - 币安在 Hugging Face 上的存档少了 USDC 合约，用官方存档。
+- 两万多次下载要共用一份证书，每次新建一份会多花四倍运算；Bybit 的文件要分批读，一次全读要 300 MB 内存。
 - 120 和 80 是看过 2021 年以来的数据才定的，那张检验表不能叫独立检验。更早的基金数据试过一次，结果写在页面「灯亮了以后」那一段。
 - 页面里带日期的句子是写死的（挂单量那条、基金那段、股票合约占三分之一那条），过时了要改。
 
@@ -103,7 +109,7 @@ python3 scripts/build.py && python3 scripts/check.py     # 必须打印「全都
 
 ## Claude 那边还有一份
 
-原版在 https://claude.ai/artifact/Q4xMRnZkcuaVPUMZVVHFnh ，只有使用者自己打得开。数据存在它自己的数据库里，由 Claude 的定时任务更新，跟这里各存各的、算法一样。这边跑通以后，那边的定时任务可以关掉；关掉以后，那个页面就停在关掉那天，以后看这边的网址。两边都开着，改规则要两边一起改：那边的脚本存在页面数据库的 `data/liquidity/tool/up`，定时任务里写着它的校验码。
+原版在 https://claude.ai/artifact/Q4xMRnZkcuaVPUMZVVHFnh ，只有使用者自己打得开。数据存在它自己的数据库里，由 Claude 的定时任务更新，跟这里各存各的、算法一样。改规则要两边一起改：那边的脚本存在页面数据库的 `data/liquidity/tool/up`，定时任务里写着它的校验码。
 
 ## 以后会自己发生的
 
