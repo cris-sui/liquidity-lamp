@@ -1,0 +1,124 @@
+name: 两周更新
+
+on:
+  schedule:
+    - cron: '49 0 * * 2'      # 世界时周二 0:49，新加坡时间周二早上 8:49。每周都启动，不满两周脚本自己停
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '怎么跑'
+        type: choice
+        options:
+          - 试跑：每个网站取一遍，数据不动
+          - 照常：不满两周不更新
+          - 马上更新：不管隔了几天
+        default: 试跑：每个网站取一遍，数据不动
+      ok:
+        description: '已经确认没错的市场代码，逗号隔开，例：MU,CN'
+        type: string
+        default: ''
+
+permissions:
+  contents: write     # 存回仓库
+  issues: write       # 发简报
+  pages: write        # 叫网址换上新的一版
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'        # 自带 zstd，不用装任何东西
+
+      - name: 看有没有开网址
+        id: page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null); then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: 取数、核对、写入
+        id: update
+        env:
+          PAGE_URL: ${{ steps.page.outputs.url }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          OK: ${{ inputs.ok }}
+          MODE: ${{ inputs.mode }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -o pipefail
+          case "$MODE" in
+            试跑*) set -- --trial ;;
+            马上*) set -- --force --ok "$OK" ;;
+            *)     set -- --ok "$OK" ;;
+          esac
+          python3 scripts/update.py "$@" 2>&1 | tee "$RUNNER_TEMP/log.txt"
+
+      - name: 重做网页，再用另一套写法核对
+        if: steps.update.outputs.updated == 'true'
+        run: |
+          python3 scripts/build.py
+          python3 scripts/check.py
+
+      - name: 存回仓库
+        id: save
+        if: steps.update.outputs.updated == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/weeks.json index.html brief.txt
+          git diff --cached --quiet || git commit -m "数据更新到 $(python3 -c "import json;print(json.load(open('data/weeks.json'))[-1]['week'])") 那一周"
+          git push
+
+      - name: 发简报
+        if: steps.save.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title=$(sed -n '1s/。.*//p' brief.txt)
+          gh issue create --title "$title" --body-file brief.txt --assignee "$GITHUB_REPOSITORY_OWNER" || gh issue create --title "$title" --body-file brief.txt
+
+      - name: 试跑：看能不能存
+        if: steps.update.outputs.trial == 'true'
+        run: git push --dry-run
+
+      # 机器人存回仓库，不会自动触发 GitHub Pages，要自己叫一声
+      - name: 让网址换上新的一版
+        if: steps.page.outputs.on == 'true' && (steps.update.outputs.updated == 'true' || steps.update.outputs.trial == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+
+      - name: 试跑：看能不能发
+        if: steps.update.outputs.trial == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ steps.page.outputs.url }}
+        run: |
+          title='试跑通过，以后的简报就发在这里'
+          printf '每个网站都取到了，也存得进去、发得出来。每周二早上 8:49（新加坡时间）它自己启动，满两周更新一次。\n\n%s\n' "$PAGE_URL" > "$RUNNER_TEMP/note.md"
+          gh issue create --title "$title" --body-file "$RUNNER_TEMP/note.md" --assignee "$GITHUB_REPOSITORY_OWNER" || gh issue create --title "$title" --body-file "$RUNNER_TEMP/note.md"
+
+      - name: 有一步没跑通，也说一声
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            printf '点开看卡在哪一步：%s\n\n取数那一步最后几行：\n\n```\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            tail -n 12 "$RUNNER_TEMP/log.txt" || true
+            printf '```\n'
+          } > "$RUNNER_TEMP/note.md"
+          title='流动性提示器：有一步没跑通'
+          gh issue create --title "$title" --body-file "$RUNNER_TEMP/note.md" --assignee "$GITHUB_REPOSITORY_OWNER" || gh issue create --title "$title" --body-file "$RUNNER_TEMP/note.md"
