@@ -34,10 +34,13 @@ COIN = 'BTC ETH SOL XRP BNB DOGE HYPE ZEC ADA SUI LINK'.split()
 GOODS = 'XAU XAG XAUT PAXG CL BZ SPY QQQ'.split()
 STABLE = 'USDC USDE FDUSD TUSD USD1 USDS USDP BUSD DAI PYUSD RLUSD'.split()
 # ---------------------------------------------------------------- 规则
-LOW, HIGH, STAY, HOLD, RECENT, YEAR, STEP = .8, 1.2, .1, 8, 8, 52, '差中好'
-# 没有完整历史的时候（Claude 那边只存 2025 年 7 月以后的），从 2026-12-20 收周的灯接着算：灯、从哪天开始、那次是升还是降
+LOW, HIGH, STAY, HOLD, RECENT, YEAR, FADE, STEP, BUSY = .8, 1.2, .1, 8, 8, 52, .5 ** .25, '差中好', '低中高'      # FADE：每往前一周，分量乘这个数，四周减一半
+QUIET = ['ES', 'NQ', 'RTY', 'ZN', 'GC', 'CL', 'NG', *STOCK, 'EU', 'JP', 'SI']    # 有圣诞、元旦的那两周，这些市场冷清，不算
+# 没有完整历史的时候（Claude 那边只存 2025 年 7 月以后的），从 2026-12-20 收周的灯接着算：灯、从哪天开始、那次是升还是降。
+# 好和差后面多两个数，是这一段里最好（最差）那周的读数和钱数（取对数），用来看它以后变中是真变了，还是「平常」自己动了
 FROZEN = dt.date(2026, 12, 14)
-STATE = dict(ALL='中 2026-12-13 降', BTC='差 2026-12-13 降', ETH='差 2026-11-29 降', BN='中 2026-11-29 降', OK='差 2026-12-06 降', BY='差 2026-11-29 降', HL='中 2026-12-13 降', ES='差 2026-12-13 降', NQ='差 2026-11-29 降', RTY='中 2026-11-08 降', ZN='中 2026-04-26 降', GC='差 2026-12-06 降', CL='中 2026-09-27 升', NG='好 2026-11-15 升', NV='差 2026-11-29 降', MU='中 2026-12-13 降', AP='好 2026-11-01 升')
+STATE = dict(ALL='中 2026-04-05 降', BTC='差 2026-03-01 降 -0.5738 2.9003', ETH='差 2026-11-29 降 -0.6124 1.7677', BN='中 2026-11-29 降', OK='差 2026-12-06 降 -0.2318 2.3515', BY='差 2026-11-22 降 -0.3474 1.8070', HL='中 2026-12-20 降', ES='中 2026-11-22 降', NQ='中 2026-11-08 降', RTY='中 2026-11-15 降', ZN='差 2026-11-15 降 -0.2419 6.9376', GC='中 2026-11-15 降', CL='中 2026-12-13 降', NG='中 2026-11-01 降', NV='差 2026-11-29 降 -0.2749 2.7097', MU='中 2026-12-13 降', AP='中 2026-02-15 降')
+STIR = dict(ALL='高 2026-11-15 升', BTC='高 2026-11-29 升', ETH='高 2026-12-06 升', ES='高 2026-11-15 升', NQ='高 2026-11-08 升', RTY='中 2026-11-08 升', ZN='高 2026-11-08 升', GC='中 2026-11-22 升', CL='中 2026-11-01 降', NG='高 2026-11-29 升', NV='高 2026-11-15 升', MU='高 2026-11-29 升', AP='中 2026-09-27 降')        # 活跃度
 LINK = os.environ.get('PAGE_URL') or 'https://claude.ai/artifact/Q4xMRnZkcuaVPUMZVVHFnh'
 
 # ---------------------------------------------------------------- 取数
@@ -205,51 +208,65 @@ def fetch(over, end):
 class Board:
     """old：2025 年 7 月以前的历史，没有就从 STATE 接着算。weeks：{周一: {市场: '低,高,成交额' 或 '全部,只算币'}}"""
     def __init__(self, weeks, old=()):
-        self.W = weeks; self.G = collections.defaultdict(dict); self.C = collections.defaultdict(dict); self.full = bool(old); self.memo = {}
+        self.W = weeks; self.G = collections.defaultdict(dict); self.C = collections.defaultdict(dict); self.R = collections.defaultdict(dict); self.full = bool(old); self.memo = {}; self.base = {}
         for r in old:
             z = r['depth_bn'] if 'depth_bn' in r else self.depth(r['low'], r['high'], r['turnover_bn']); w = D(r['week']); self.G[r['market']][w] = z
             if r['market'] in VENUE: self.C[r['market']][w] = z
+            if 'low' in r: self.R[r['market']][w] = self.span(r['low'], r['high'], r['turnover_bn'])
         for w, d in weeks.items():
             for m, s in d.items():
                 if m == 'week': continue
                 v = [float(x) for x in s.split(',')]; self.G[m][w] = v[0] if len(v) == 2 else self.depth(*v)
                 if len(v) == 2: self.C[m][w] = v[1]
+                else: self.R[m][w] = self.span(*v)
     @staticmethod
     def depth(l, h, t): return t / ((h - l) / ((h + l) / 2) * 100) if t > 0 and h > l else 0.
     @staticmethod
-    def roll(m, w):   # 合约换月的那几周，成交分在两张合约上，不算
+    def span(l, h, t): return (h - l) / ((h + l) / 2) * 100 if t > 0 and h > l else 0.      # 一周高低点的幅度（%），就是活跃度
+    @staticmethod
+    def roll(m, w):   # 不算数的周：合约换月，成交分在两张合约上；圣诞、元旦，传统市场没人交易
+        if m in QUIET and any((d.month, d.day) in ((12, 25), (1, 1)) for d in (w + DAY * i for i in range(7))): return True
         if m == 'CL': return 15 <= (w + DAY * 2).day <= 21
         f = w + DAY * 4; q = f.month % 3 == 0
         return q and f.day <= 21 if m == 'ZN' else m in ('ES', 'NQ', 'RTY') and q and 15 <= f.day <= 21
-    def level(self, m, coins=False):
-        """每周的水位，取对数，0 是平常：最近 8 周的中间值，比再往前 52 周的中间值"""
-        if (m, coins) in self.memo: return self.memo[m, coins]
+    def level(self, m, coins=False, busy=False):
+        """每周的读数，取对数，0 是平常：越近的周算得越重的平均，比 8 周以前那 52 周的中间值。busy 算活跃度"""
+        key = m, coins, busy
+        if key in self.memo: return self.memo[key]
         if m in CLASS or m == 'ALL':
-            part = [self.level(x) for x in (CLASS[m] if m != 'ALL' else [c for c in CLASS if c != '加密'])]; out = {w: sum(p[w] for p in part) / len(part) for w in set.intersection(*map(set, part))}
+            part = [self.level(x, busy=busy) for x in (CLASS[m] if m != 'ALL' else [c for c in CLASS if c != '加密'])]; out = {w: sum(p[w] for p in part) / len(part) for w in set.intersection(*map(set, part))}
         else:
-            S = (self.C if coins else self.G)[m]; ws = sorted(S); g = [None if S[w] <= 0 or self.roll(m, w) else math.log(S[w]) for w in ws]; out = {}
+            S = (self.R if busy else self.C if coins else self.G)[m]; ws = sorted(S); g = [None if S[w] <= 0 or self.roll(m, w) else math.log(S[w]) for w in ws]; out = {}; usual = self.base[key] = {}; total = n = 0.
             for j, w in enumerate(ws):
-                p = []
-                for q in range(j, -1, -1):
-                    if g[q] is not None: p.append(q)
-                    if len(p) == RECENT: break
-                if len(p) == RECENT and p[-1] >= YEAR: out[w] = st.median(g[q] for q in p) - st.median(x for x in g[p[-1] - YEAR:p[-1]] if x is not None)
-        self.memo[m, coins] = out; return out
-    def lamps(self, m):
-        """[(周, 灯, 水位的对数)]。差灯涨回 90 才离开，好灯跌到 110 才离开；变了以后 8 周内不掉头，往同一个方向可以接着变"""
-        L = self.level(m); out = []; on = at = None; way = 0
-        rows = sorted(set().union(*self.G.values())) if m in CLASS or m == 'ALL' else sorted(self.G[m]); spot = {w: i for i, w in enumerate(rows)}; go_from = None
-        if not self.full and m in STATE:     # Anthropic、SpaceX 的数据从上市起就全，不用起点
-            on, d, u = STATE[m].split(); at = monday(D(d)); way = 1 if u == '升' else -1; go_from = FROZEN
+                total *= FADE; n *= FADE
+                if g[j] is not None: total += g[j]; n += 1
+                past = [x for x in g[max(0, j - RECENT - YEAR + 1):max(0, j - RECENT + 1)] if x is not None]
+                if j >= RECENT + YEAR - 1 and len(past) >= 30: usual[w] = st.median(past); out[w] = total / n - usual[w]
+        self.memo[key] = out; return out
+    def lamps(self, m, busy=False):
+        """[(周, 灯, 读数的对数)]。差灯涨回 90 才离开，好灯跌到 110 才离开；变了以后 8 周内不掉头，除非已经回到 100，往同一个方向可以接着变"""
+        L = self.level(m, busy=busy); name, state = (BUSY, STIR) if busy else (STEP, STATE); out = []; on = at = None; way = 0
+        rows = sorted(set().union(*self.G.values())) if m in CLASS or m == 'ALL' else sorted((self.R if busy else self.G)[m]); spot = {w: i for i, w in enumerate(rows)}; go_from = None
+        if not self.full and m in state:     # Anthropic、SpaceX 的数据从上市起就全，不用起点
+            on, d, u = state[m].split()[:3]; at = monday(D(d)); way = 1 if u == '升' else -1; go_from = FROZEN
         for w in sorted(L):
             if go_from and w <= go_from: continue
-            k = math.exp(L[w]); zone = STEP[0 if k <= LOW else 2 if k >= HIGH else 1]
+            k = math.exp(L[w]); zone = name[0 if k <= LOW else 2 if k >= HIGH else 1]
             if on is None: on = zone
             else:
-                want = on if on == '差' and k < LOW + STAY or on == '好' and k > HIGH - STAY else zone; go = (STEP.index(want) > STEP.index(on)) - (STEP.index(want) < STEP.index(on))
-                if go and (at is None or go == way or spot[w] - spot.get(at, -99) >= HOLD): on, at, way = want, w, go
+                want = on if on == name[0] and k < LOW + STAY or on == name[2] and k > HIGH - STAY else zone; go = (name.index(want) > name.index(on)) - (name.index(want) < name.index(on)); home = want == '中' and (pct(L[w]) <= 100 if on == name[2] else pct(L[w]) >= 100)
+                if go and (at is None or go == way or spot[w] - spot.get(at, -99) >= HOLD or home): on, at, way = want, w, go
             out.append((w, on, L[w]))
         return out
+    def drift(self, m):
+        """最近一次从差（或好）变中，是不是「平常」自己动了：从那一段最差（最好）的时候算起，钱数的变化占不到一半"""
+        L = self.level(m); B = self.base[m, False, False]; path = [(x, w, L[w], L[w] + B[w]) for w, x, _ in self.lamps(m)]
+        if not self.full and m in STATE: s = STATE[m].split(); path.insert(0, (s[0], None, *(map(float, s[3:]) if len(s) > 3 else (0., 0.))))
+        k = max((i for i in range(1, len(path)) if path[i][0] != path[i - 1][0]), default=0)
+        if not k or path[k][0] != '中': return False
+        run = []; i = k - 1
+        while i >= 0 and path[i][0] == path[k - 1][0]: run.append(path[i]); i -= 1
+        far = (min if path[k - 1][0] == '差' else max)(run, key=lambda x: x[2]); return (path[k][3] - far[3]) / (path[k][2] - far[2]) < .5
     def shown(self):
         """页面上那 16 盏：个股只上前三只有灯的"""
         lit = [m for m in STOCK if self.level(m)][:3]; return [m for m in NAME if m != 'ALL' and (m not in STOCK or m in lit)]
@@ -261,17 +278,34 @@ space = lambda s: s + ' ' if s[-1].isascii() else s
 
 def brief(board, before, late=()):
     """before：上次更新到的那一周。写成能直接发出去的几行字"""
-    mine = board.shown(); old, new, num = {}, {}, {}
-    for m in ['ALL', *mine]:
-        r = board.lamps(m); a = [x for x in r if x[0] <= before]; old[m] = a[-1][1] if a else (STATE.get(m) or r[0][1])[0]; new[m] = r[-1][1] if r else old[m]; L = board.level(m); num[m] = L[max(L)]
-    way = lambda m: f'从{old[m]}{"升" if STEP.index(new[m]) > STEP.index(old[m]) else "降"}到{new[m]}'
-    L = board.level('ALL'); ws = sorted(board.W); w = max(L); b = ws.index(w) - 2; T = []; g = {}
-    T.append(f'整体资本市场{way("ALL") if old["ALL"] != new["ALL"] else "还是" + new["ALL"]}，水位 {pct(L[w])}' + (f'，两周前 {pct(L[ws[b]])}' if b >= 0 and ws[b] in L else '') + '。平常算 100，120 以上好，80 以下差。')
-    T.append('，'.join(f'{c} {pct(board.level(c)[max(board.level(c))])}' for c in CLASS) + '。')
-    for m in mine:
-        if old[m] != new[m]: g.setdefault(way(m), []).append(NAME[m])
-    T.append('这两周变了的灯：' + '；'.join(space('、'.join(v)) + k for k, v in g.items()) + '。' if g else '这两周没有灯变。')
-    for s in '好中差': v = sorted((m for m in mine if new[m] == s), key=lambda m: -num[m]); T.append(f'{s}：' + ('、'.join(NAME[m] for m in v) or '没有') + '。')
+    mine = board.shown(); pair = [m for m in mine if m not in VENUE]; L = board.level('ALL'); w = max(L); T = []
+    def turn(m, busy=False):      # 上次的灯，现在的灯
+        r = board.lamps(m, busy); a = [x for x in r if x[0] <= before]; s = (STIR if busy else STATE).get(m); return a[-1][1] if a else (s or r[0][1])[0], r[-1][1] if r else s[0]
+    last = lambda m, busy=False: (lambda v: v[max(v)])(board.level(m, busy=busy)); names = lambda v: '、'.join(NAME[m] for m in v)
+    flow = {m: turn(m) for m in ['ALL', *mine]}; stir = {m: turn(m, True) for m in ['ALL', *pair]}
+    way = lambda a, b, step: f'从{a}{"升" if step.index(b) > step.index(a) else "降"}到{b}'
+    # 整体
+    a, b = flow['ALL']; ws = sorted(board.W); k = ws.index(w) - 2
+    T.append(f'整体资本市场{way(a, b, STEP) if a != b else "还是" + b}，流动性 {pct(L[w])}' + (f'，两周前 {pct(L[ws[k]])}' if k >= 0 and ws[k] in L else '') + f'；活跃度{stir["ALL"][1]}，波动是平常的 {math.exp(last("ALL", True)):.1f} 倍。流动性平常算 100，120 以上好，80 以下差。')
+    T.append('，'.join(f'{c} {pct(last(c))}' for c in CLASS) + '。')
+    # 四象限的两句话，跟页面上的标题一样
+    weak = {m: min(pct(last(m)), pct(last(m, True))) for m in pair}; rank = sorted(pair, key=lambda m: -weak[m]); up = [m for m in rank if weak[m] >= 105]
+    T.append('跟平时比：' + (f'两样都比平时好的有{space(names(up))}。' if up else f'没有两样都明显比平时好的，最近的是{NAME[rank[0]]}。'))
+    real = {m: [(lambda key: board.level(m, busy=b)[max(board.level(m, busy=b))] + board.base[key][max(board.base[key])])((m, False, b)) for b in (True, False)] for m in pair}; half = [st.median(v[i] for v in real.values()) for i in (0, 1)]; gap = {m: min(v[0] - half[0], v[1] - half[1]) for m, v in real.items()}; top = [m for m in pair if gap[m] > 0]
+    T.append('互相比：' + (f'两样都排前一半的是{space(names(top))}。' if top else f'没有两样都排前一半的，最近的是{NAME[max(pair, key=lambda m: gap[m])]}。'))
+    # 变了的灯
+    def moved(D, step):
+        g = {}
+        for m, (a, b) in D.items():
+            if m != 'ALL' and a != b: g.setdefault(way(a, b, step), []).append(m)
+        return '；'.join(space(names(v)) + k for k, v in g.items())
+    a, b = moved(flow, STEP), moved(stir, BUSY); T.append((f'这两周流动性变了的：{a}。' if a else '这两周流动性的灯没变。') + (f'活跃度变了的：{b}。' if b else '活跃度的灯也没变。' if not a else '活跃度的灯没变。'))
+    for old, say in (('差', '不是真好了，是拿来比的那一年也变差了'), ('好', '不是真差了，是拿来比的那一年变好了')):
+        v = [m for m in mine if flow[m] == (old, '中') and board.drift(m)]
+        if v: T.append(space(names(v)) + f'从{old}变中，{say}。')
+    for s in STEP:
+        g = [names(v) + '，活跃度' + a for a in BUSY[::-1] for v in [[m for m in pair if flow[m][1] == s and stir[m][1] == a]] if v] + [names(v) for v in [[m for m in mine if m in VENUE and flow[m][1] == s]] if v]; T.insert(len(T), f'{s}：' + ('；'.join(g) or '没有') + '。')
+    T[-3:] = T[-3:][::-1]
     late = [NAME[m] for m in mine if m in late]
     if late: T.append(space('、'.join(late)) + '这次没取到新数据，先用之前的。')
     return '\n'.join(T + [LINK])

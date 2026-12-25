@@ -41,6 +41,15 @@ container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-s
 .wl-kinds{margin-top:16px}
 .wl-kinds svg{display:block;width:100%;overflow:visible}
 .wl-parts{padding-top:8px!important}
+/* 四象限：横着活跃度，竖着流动性 */
+.wl-two{display:grid;grid-template-columns:1fr 1fr;margin-top:30px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.wl .wl-two button{min-height:42px;font-size:15px;text-align:center}
+.wl .wl-two button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.wl-ask{padding-top:14px!important;font-size:16px;line-height:1.5;font-weight:700}
+.wl-four{position:relative;margin-top:10px}
+.wl-four svg{display:block;width:100%;overflow:visible}
+.wl-four .hit{cursor:pointer}
+.wl-four+p{padding-top:8px!important}
 /* 水箱 */
 .wl-tank{background:var(--air);margin-top:20px;padding:18px 0 16px}
 .wl-g{display:grid;gap:16px}
@@ -50,7 +59,10 @@ container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-s
 .wl-row .nm{font-size:13.5px;line-height:1.3;white-space:nowrap;letter-spacing:-.01em}
 .wl-row button[aria-pressed=true] .nm{font-weight:700}
 .wl-row .nm.lat{font-size:11.5px;line-height:17.5px;letter-spacing:-.03em}
-.wl-row .wl-plate{width:24px;height:24px;font-size:15px;margin-bottom:7px}
+.wl-row .wl-plate{width:24px;height:24px;font-size:15px}
+.wl-row .ac{height:21px;margin:-1px 0 6px;font-size:14px;line-height:21px}
+.wl-row .ac.top{font-weight:700}
+.wl-det+.wl-det{margin-top:-24px!important;padding-top:0!important}
 .wl-det{font-size:14.5px;line-height:1.6;background:#fff;padding:9px 12px!important;margin-top:-16px!important}
 .wl-rt{font-size:14px;line-height:1.5;font-weight:700;margin-bottom:-2px!important}
 .wl-v{width:100%;border-collapse:collapse;margin-top:-2px!important}
@@ -67,11 +79,7 @@ container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-s
 .wl-plate.ref.bad{background:#fff;box-shadow:inset 0 0 0 .13em var(--dry)}
 .wl-plate.no{background:#CBD7DD;color:var(--ink)}
 .wl-key{display:grid;grid-template-columns:24px minmax(0,1fr);gap:7px 11px;align-items:center;margin-top:18px!important;font-size:14.5px;line-height:1.5}
-.wl-key .wl-plate,.wl-sum .wl-plate{width:24px;height:24px;font-size:15px}
-.wl-sum{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px 11px;margin-bottom:24px;font-size:16.5px;line-height:1.5;font-weight:700}
-.wl-sum .wl-plate{margin-top:.5px}
-.wl-sum .no1{font-weight:400;color:var(--mute)}
-.wl-nb{white-space:nowrap}
+.wl-key .wl-plate{width:24px;height:24px;font-size:15px}
 .wl-tip{margin-top:8px!important}
 /* 段落 */
 .wl-sec{padding-top:42px!important}
@@ -87,6 +95,8 @@ container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-s
 .wl-t th,.wl-t td{text-align:left;vertical-align:baseline;font-weight:400;padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
 .wl-t thead th{border-top:0;padding:0 0 9px;font-size:13px;line-height:1.5;color:var(--mute);vertical-align:bottom}
 .wl-t td,.wl-t thead th+th{width:27%;padding-left:6px;white-space:nowrap}
+.wl-t .grp th{padding:18px 0 7px;border-top:0;font-size:14px;font-weight:700}
+.wl-t .wl-act{display:inline-block;width:24px;text-align:center}
 .wl-t tbody th .wl-plate{width:24px;height:24px;font-size:15px}
 .wl-t .wl-n{font-size:20px;line-height:1.1}
 .wl-t td{font-size:14px}
@@ -116,60 +126,72 @@ container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-s
   <p class="wl-once" data-draw="once">—</p>
   <div class="wl-kinds" data-draw="kinds" data-source="now">—</div>
   <p class="wl-parts" data-draw="parts">—</p>
+  <div data-draw="grid" data-source="lights now">—</div>
 </section>
 
 <section class="wl-tank" id="gauge" data-embeddable>
   <div class="wl-w">
-    <div class="wl-sum" data-draw="sum" data-source="now">—</div>
-    <div class="wl-g" data-draw="gauge" data-source="now" role="group" aria-label="各个市场的水位，点一下换市场">—</div>
-    <div class="wl-key"><span class="wl-plate">好</span><span>水位 120 以上</span><span class="wl-plate mid">中</span><span>80 到 120，平常算 100</span><span class="wl-plate bad">差</span><span>80 以下</span></div>
-    <p class="wl-sm wl-tip">数字是水位。为了不来回跳，好灯跌到 110 才变中，差灯涨回 90 才变中。点水箱，看那个市场。</p>
+    <div class="wl-g" data-draw="gauge" data-source="now" role="group" aria-label="各个市场的流动性和活跃度，点一下换市场">—</div>
+    <div class="wl-key"><span class="wl-plate">好</span><span>120 以上</span><span class="wl-plate mid">中</span><span>80 到 120，平常算 100</span><span class="wl-plate bad">差</span><span>80 以下</span></div>
+    <p class="wl-sm wl-tip">数字是流动性，只跟自己过去一年比。为了不来回跳，好灯跌到 110 才变中，差灯涨回 90 才变中。活跃度看价格一周的高低点拉开多少，不看成交多少，线一样：120 以上高，80 以下低。点一下，看那个市场。</p>
   </div>
 </section>
 
 <section class="wl-w wl-sec" id="history" data-embeddable>
   <h2 class="wl-hd wl-q">一盏灯一年大约变 <span data-draw="peryear">—</span> 次</h2>
-  <p class="wl-p">变了以后，8 周内不掉头，接着往同一个方向变可以。要是每周都重新判断，一年要变 <span data-draw="naive">—</span> 次。</p>
+  <p class="wl-p">这是流动性，活跃度变得勤一点，<span data-draw="peract">—</span> 次。变了以后，8 周内不掉头，除非数字已经回到 100；接着往同一个方向变可以。要是每周都重新判断，一年要变 <span data-draw="naive">—</span> 次。</p>
   <div class="wl-h" data-draw="hist" data-source="lights now">—</div>
-  <p class="wl-sm wl-p">上面是<span data-draw="hname">—</span>的水位，下面是每盏灯的历史。深蓝好，浅蓝中，黄色差，灰色那段不算数。点灯带换市场。</p>
+  <p class="wl-sm wl-p">上面是<span data-draw="hname">—</span>的流动性和活跃度，下面是每个市场的历史。深蓝好，浅蓝中，黄色差，灰色那段不算数。下面贴着一条黑线的，是活跃度高的时候。点一下换市场。</p>
 </section>
 
 <section class="wl-w wl-sec" id="check" data-embeddable>
-  <h2 class="wl-hd wl-q">灯亮了以后，水真是那样吗</h2>
-  <p class="wl-p">把 <span data-draw="count">—</span> 盏灯 2021 年以来的每一周都算上，看往后 8 周的水位：</p>
+  <h2 class="wl-hd wl-q">灯亮了以后，真是那样吗</h2>
+  <p class="wl-p">把 <span data-draw="count">—</span> 盏灯 2021 年以来的每一周都算上，看往后 8 周怎么样，平常算 100：</p>
   <table class="wl-t">
     <thead><tr><th></th><th>亮了多久</th><th>往后 8 周<br>2021–2023 年</th><th>往后 8 周<br>2024 年起</th></tr></thead>
     <tbody>
+      <tr class="grp"><th colspan="4">流动性</th></tr>
       <tr><th><span class="wl-plate">好</span></th><td><span data-draw="cell" data-p="0" data-f="share">—</span></td><td><span data-draw="cell" data-p="0" data-f="early">—</span></td><td><span data-draw="cell" data-p="0" data-f="late">—</span></td></tr>
       <tr><th><span class="wl-plate mid">中</span></th><td><span data-draw="cell" data-p="1" data-f="share">—</span></td><td><span data-draw="cell" data-p="1" data-f="early">—</span></td><td><span data-draw="cell" data-p="1" data-f="late">—</span></td></tr>
       <tr><th><span class="wl-plate bad">差</span></th><td><span data-draw="cell" data-p="2" data-f="share">—</span></td><td><span data-draw="cell" data-p="2" data-f="early">—</span></td><td><span data-draw="cell" data-p="2" data-f="late">—</span></td></tr>
+      <tr class="grp"><th colspan="4">活跃度</th></tr>
+      <tr><th><span class="wl-act">高</span></th><td><span data-draw="cella" data-p="0" data-f="share">—</span></td><td><span data-draw="cella" data-p="0" data-f="early">—</span></td><td><span data-draw="cella" data-p="0" data-f="late">—</span></td></tr>
+      <tr><th><span class="wl-act">中</span></th><td><span data-draw="cella" data-p="1" data-f="share">—</span></td><td><span data-draw="cella" data-p="1" data-f="early">—</span></td><td><span data-draw="cella" data-p="1" data-f="late">—</span></td></tr>
+      <tr><th><span class="wl-act">低</span></th><td><span data-draw="cella" data-p="2" data-f="share">—</span></td><td><span data-draw="cella" data-p="2" data-f="early">—</span></td><td><span data-draw="cella" data-p="2" data-f="late">—</span></td></tr>
     </tbody>
   </table>
+  <p class="wl-p" data-draw="twin">—</p>
   <p class="wl-p" data-draw="moves">—</p>
-  <p class="wl-p">120 和 80 这两条线，是看过这些数据才定的，所以拿更早的又试了一次。换成美国上市的基金，规则不变，整体那盏能算到 2006 年：差灯亮过 7 次，2008 年 11 月（金融危机）、2011 年 9 月（欧债危机）、2020 年 3 月（疫情）、2022 年 6 月（加息）都在里面。最近一次是 2026 年 12 月，基金这边是差，水位 75；期货这边是中，水位 86。</p>
+  <p class="wl-p">120 和 80 这两条线，是看过这些数据才定的，所以拿更早的又试了一次。换成美国上市的基金，规则不变，整体那盏能算到 2006 年：差灯亮过 6 次，2008 年 11 月（金融危机）、2011 年 10 月（欧债危机）、2020 年 3 月（疫情）、2022 年 6 月（加息）都在里面。最近一次是 2026 年 12 月，基金这边是差，79；期货这边是中，89。</p>
 </section>
 
 <section class="wl-w wl-sec" id="rule">
   <h2 class="wl-hd wl-q">规则</h2>
   <ol class="wl-ol">
     <li><span>一周算一次：这周的成交额，除以这周高低点的幅度，得到价格动 1% 要成交多少钱。交易所是每张永续合约都这样算，再加起来。</span></li>
-    <li><span>取最近 8 周的中间值，除以再往前 52 周的中间值，就是水位。平常算 100。</span></li>
+    <li><span>把每周的数平均起来，越近的周算得越重，每往前 4 周，分量减一半。再除以 8 周以前那 52 周的中间值，就是流动性。平常算 100。</span></li>
+    <li><span>有圣诞、元旦的那两周，传统市场没人交易，不算。合约换月的那几周也不算。</span></li>
     <li><span>120 以上，好。80 到 120，中。80 以下，差。</span></li>
-    <li><span>为了不来回跳，差灯涨回 90 才变中，好灯跌到 110 才变中。变了以后，8 周内不掉头。</span></li>
-    <li><span>整体那盏，用股票（标普、纳指、罗素）、美债、商品（黄金、原油、天然气）三类的水位平均，规则一样。</span></li>
+    <li><span>为了不来回跳，差灯涨回 90 才变中，好灯跌到 110 才变中。变了以后，8 周内不掉头，除非数字已经回到 100。</span></li>
+    <li><span>整体那盏，用股票（标普、纳指、罗素）、美债、商品（黄金、原油、天然气）三类平均，规则一样。</span></li>
+    <li><span>活跃度：一周高低点的幅度，照上面的办法跟过去一年比。120 以上高，80 以下低，其他规则一样。交易所没有幅度，只看流动性。</span></li>
   </ol>
 </section>
 
 <section class="wl-w wl-sec" id="notes">
   <h2 class="wl-hd wl-q">用之前要知道</h2>
   <ul class="wl-ul">
-    <li><b>它慢</b>看的是最近 8 周的中间值，水变浅几周以后灯才变。2025 年 10 月以后，比特币的挂单量<a href="https://talos.com/insights/state-of-the-network-352" target="_blank" rel="noopener">掉了一半多</a>，它的灯 11 月 23 日变中，到 2026 年 2 月 22 日才变差。</li>
-    <li><b>差灯不说涨跌，也不等于停手</b>它只说水浅：同样的成交额，价格动得更多。</li>
-    <li><b>水位不能拿来比谁深</b>它只跟自己过去一年比。比谁深，看价格动 1% 要成交多少<span data-draw="deep"></span></li>
-    <li><b>交易所那四盏，算的是全场</b>币、股票、商品的永续都算。股票和商品合约，2025 年 12 月只占币安的 1%，2026 年 12 月币安和 HYPE 都有三分之一，水位是它们抬上来的。所以旁边另写只算币是多少。</li>
-    <li><b>天然气看季节</b>2021 年以来，它 9 到 12 月没亮过差灯，差灯多在 2 到 4 月。</li>
-    <li><b>参考的四盏，不算进整体</b>沪深300 用 300 只成分股的成交额，白银用纽约期货。欧洲50、日经只查得到成分股的成交股数，换不成钱，只看水位。</li>
-    <li><b>比特币有一段不算数</b>2022 年 7 月到 2023 年 3 月，币安现货<a href="https://research.kaiko.com/insights/binance-volume-plummets-after-end-of-zero-fee-trading" target="_blank" rel="noopener">免手续费</a>，成交额虚高。后面一年的平常水位也跟着被抬高，所以扣到 2024 年 5 月。</li>
+    <li><b>它慢</b>看的是最近这些周的平均，变了几周以后灯才变。2025 年 10 月以后，比特币的挂单量<a href="https://talos.com/insights/state-of-the-network-352" target="_blank" rel="noopener">掉了一半多</a>，它的灯 12 月 28 日变中，到 2026 年 3 月 1 日才变差。</li>
+    <li><b>右上角，不等于好赚</b>它只说好进出、动得大，不说涨跌，也不说突破会不会成。开不开仓，照你自己的规则。</li>
+    <li><b>流动性差，不等于停手</b>它只说同样的钱，价格会动得更多。</li>
+    <li><b>灯和「跟平时比」，都只跟自己比</b>它说的是变没变好，不是哪个市场更好。要挑市场，看「互相比」，比的是价格动 1% 要成交多少<span data-draw="deep"></span></li>
+    <li><b>交易所那四盏，算的是全场</b>币、股票、商品的永续都算。股票和商品合约，2025 年 12 月只占币安的 1%，2026 年 12 月币安和 HYPE 都有三分之一，流动性是它们抬上来的。所以旁边另写只算币是多少。</li>
+    <li><b>差久了，会自己变中</b>灯只跟过去一年比，一年都差，平常也跟着变低。2021 年以来差变中 38 次，有 9 次主要是这个原因。碰上了，点开那个市场会写明。</li>
+    <li><b>它量的是原市场，不是你下单的平台</b>个股看美股，指数、美债和商品看芝商所。在币安或 MT5 上做同一个品种，进出顺不顺，还要看那个平台自己的盘口。</li>
+    <li><b>它按钱算，价格大涨大跌会带着它走</b>英伟达现在 78，按股数算是 95。拿比特币的真实挂单核对过，按钱算更准。</li>
+    <li><b>天然气看季节</b>2021 年以来，它 9 月、10 月没亮过差灯，差灯多在 2 到 5 月。</li>
+    <li><b>参考的四盏，不算进整体</b>沪深300 用 300 只成分股的成交额，白银用纽约期货。欧洲50、日经只查得到成分股的成交股数，换不成钱，只跟自己比。</li>
+    <li><b>比特币有一段不算数</b>2022 年 7 月到 2023 年 3 月，币安现货<a href="https://research.kaiko.com/insights/binance-volume-plummets-after-end-of-zero-fee-trading" target="_blank" rel="noopener">免手续费</a>，成交额虚高。后面一年的平常也跟着被抬高，所以扣到 2024 年 5 月。</li>
   </ul>
   <p class="wl-sm wl-src">比特币、以太坊用全部交易所的现货成交额；标普、纳指、罗素、美债、黄金、原油、天然气用芝商所的主力合约；个股按 2026 年 12 月的美股成交额排。这些和欧洲50、日经都来自雅虎财经，沪深300 来自东方财富和腾讯财经，白银来自东方财富和雅虎财经。币安、OKX、Bybit 是 2026 年 12 月<a href="https://perpfinder.com/perp-volume-ranking" target="_blank" rel="noopener">永续成交额最大的三家</a>，有小交易所自己报的比 Bybit 大，不可信，没放。HYPE 指 Hyperliquid，不在前三，是另外加的，连同别人在它上面开的合约一起算。数据来自<a href="https://data.binance.vision/?prefix=data/futures/um/" target="_blank" rel="noopener">币安官方存档</a>、OKX 官网、Hyperliquid 官方接口，和 Hugging Face 上的公开存档（<a href="https://huggingface.co/datasets/rogerdehe/klines-okx" target="_blank" rel="noopener">OKX</a>、<a href="https://huggingface.co/datasets/rogerdehe/klines-bybit" target="_blank" rel="noopener">Bybit</a>）。芝商所合约换月的那几周，成交分在两张合约上，不算。<a href="https://www.bis.org/publ/qtrpdf/r_qt2512b.htm" target="_blank" rel="noopener">外汇</a>和<a href="https://www.bis.org/publ/qtrpdf/r_qt2512_foreword.htm" target="_blank" rel="noopener">利率衍生品</a>的池子更大，但没有公开的每周成交额，没放。每两周更新一次，在周二早上，更新到上一周。</p>
 </section>
@@ -212,53 +234,60 @@ const lit1 = (m) => rows('now').some((r) => r.market === m && r.depth !== null),
 
 dash.calc('lights', {
   inputs: ['weeks', 'recent'],
-  title: '每周的水位和灯',
-  description: '按页面上的规则，从每周的高低价和成交额算出水位和灯。',
+  title: '每周的流动性、活跃度和灯',
+  description: '按页面上的规则，从每周的高低价和成交额算出流动性、活跃度和灯。',
   fn: (weeks, recent) => {
     // 2025 年 7 月以后，一周存一行。一般的市场每格是「最低价,最高价,成交额（十亿）」；交易所每格是「全部合约,只算币」，各动 1% 合计要成交多少（十亿美元）
     const later = recent.flatMap((d) => Object.keys(d).filter((m) => /^[A-Z]{2,3}$/.test(m) && d[m]).flatMap((m) => { const v = String(d[m]).split(',').map(Number), r = {market: m, week: d.week}; return v.length === 2 ? [{...r, depth_bn: v[0]}, {...r, market: m + 'C', depth_bn: v[1]}] : [{...r, low: v[0], high: v[1], turnover_bn: v[2]}]; }));
     const early = weeks.filter((r) => VENUE.includes(r.market)).map((r) => ({...r, market: r.market + 'C'})); // 那时候交易所里几乎没有股票和商品合约
-    const RECENT = 8, YEAR = 52, LOW = 0.8, HIGH = 1.2, STAY = 0.1, HOLD = 8, DAY = 864e5, NAME = ['差', '中', '好'];
+    const RECENT = 8, YEAR = 52, FADE = 0.5 ** (1 / 4), LOW = 0.8, HIGH = 1.2, STAY = 0.1, HOLD = 8, DAY = 864e5, NAME = ['差', '中', '好'], BUSY = ['低', '中', '高'];
     const mid = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
     const iso = (t) => new Date(t).toISOString().slice(0, 10);
     // 合约换月的那几周不算：股指期货是 3、6、9、12 月第三个星期五所在的一周，美债是这四个月到第三个星期五为止的三周，原油是每月 15 到 21 日的那一周
+    const quiet = ['ES', 'NQ', 'RTY', 'ZN', 'GC', 'CL', 'NG', ...STOCK, 'EU', 'JP', 'SI']; // 有圣诞、元旦的那两周，这些市场冷清，也不算
     const rolls = (m, t) => {
+      if (quiet.includes(m)) for (let i = 0; i < 7; i++) { const d = new Date(t + i * DAY), k = d.getUTCMonth() * 100 + d.getUTCDate(); if (k === 1125 || k === 1) return true; }
       if (m === 'CL') { const d = new Date(t + 2 * DAY).getUTCDate(); return d >= 15 && d <= 21; }
       const f = new Date(t + 4 * DAY), q = f.getUTCMonth() % 3 === 2, d = f.getUTCDate();
       return m === 'ZN' ? q && d <= 21 : ['ES', 'NQ', 'RTY'].includes(m) && q && d >= 15 && d <= 21;
     };
     // 水位变成灯：k 是每周的水位，1 是平常。0 差、1 中、2 好。离开差、离开好都要多走 STAY；变了以后 HOLD 周内不掉头，往同一个方向可以接着变
-    const lamp = (t, k) => { let light = null, last = null, way = 0, was = null; return t.map((u, i) => {
+    const lamp = (t, k, name = NAME) => { let light = null, last = null, way = 0, was = null; return t.map((u, i) => {
       if (k[i] === null) return {depth: null, light: null, was: null, flip: 0, since: null, weeks: null};
       const plain = k[i] <= LOW ? 0 : k[i] >= HIGH ? 2 : 1; let flip = 0;
       if (light === null) light = plain;
-      else { const next = light === 0 && k[i] < LOW + STAY ? 0 : light === 2 && k[i] > HIGH - STAY ? 2 : plain, dir = Math.sign(next - light); if (dir && (last === null || dir === way || i - last >= HOLD)) { was = light; light = next; last = i; way = dir; flip = dir; } }
-      return {depth: k[i] * 100, light: NAME[light], was: was === null ? null : NAME[was], flip, since: last === null ? null : iso(t[last] + 6 * DAY), weeks: last === null ? null : Math.round((u - t[last]) / (7 * DAY))};
+      else { const next = light === 0 && k[i] < LOW + STAY ? 0 : light === 2 && k[i] > HIGH - STAY ? 2 : plain, dir = Math.sign(next - light), n = Math.round(k[i] * 100), home = next === 1 && (light === 2 ? n <= 100 : n >= 100); if (dir && (last === null || dir === way || i - last >= HOLD || home)) { was = light; light = next; last = i; way = dir; flip = dir; } }
+      return {depth: k[i] * 100, light: name[light], was: was === null ? null : name[was], flip, since: last === null ? null : iso(t[last] + 6 * DAY), weeks: last === null ? null : Math.round((u - t[last]) / (7 * DAY))};
     }); };
-    const by = {}, out = [], lv = {}; weeks.concat(early, later).forEach((r) => (by[r.market] = by[r.market] || []).push(r));
+    const by = {}, out = [], lv = {}, la = {}, act = (l) => ({act: l.light, act_pct: l.depth, act_was: l.was, act_flip: l.flip, act_since: l.since, act_weeks: l.weeks}); weeks.concat(early, later).forEach((r) => (by[r.market] = by[r.market] || []).push(r));
     for (const m in by) {
       const w = by[m].slice().sort((a, b) => (a.week < b.week ? -1 : 1)), t = w.map((r) => Date.parse(r.week + 'T00:00:00Z'));
       // 价格动 1% 要成交多少，取对数：成交额（十亿美元）除以高低点的幅度（%）
-      const g = w.map((r, i) => { if (+r.depth_bn > 0) return Math.log(+r.depth_bn); const hi = +r.high, lo = +r.low; return rolls(m, t[i]) || !(+r.turnover_bn > 0) ? null : Math.log(+r.turnover_bn / ((hi - lo) / ((hi + lo) / 2) * 100)); });
-      const at = w.map((r, i) => {
-        const pick = []; for (let j = i; j >= 0 && pick.length < RECENT; j--) if (g[j] !== null) pick.push(j);
-        const first = pick[pick.length - 1]; if (pick.length < RECENT || first < YEAR) return null;
-        const base = mid(g.slice(first - YEAR, first).filter((x) => x !== null)), now = mid(pick.map((j) => g[j]));
+      const g = w.map((r, i) => { if (+r.depth_bn > 0) return rolls(m, t[i]) ? null : Math.log(+r.depth_bn); const hi = +r.high, lo = +r.low; return rolls(m, t[i]) || !(+r.turnover_bn > 0) ? null : Math.log(+r.turnover_bn / ((hi - lo) / ((hi + lo) / 2) * 100)); });
+      // 一周高低点的幅度（%），取对数。交易所没有
+      const b = w.map((r, i) => (rolls(m, t[i]) || !(+r.turnover_bn > 0) || !(+r.high > +r.low) ? null : Math.log((r.high - r.low) / ((+r.high + +r.low) / 2) * 100)));
+      // 现在：越近的周算得越重，每往前 4 周减一半。平常：最近 8 周以前那 52 周的中间值。沪深300、白银 2025 年 7 月以前没存高低价，活跃度从有的那周数起
+      const seen = w.findIndex((r) => +r.high > 0), over = (g, from = 0) => { let sum = 0, n = 0; return w.map((r, i) => {
+        sum *= FADE; n *= FADE; if (g[i] !== null) { sum += g[i]; n++; }
+        const past = g.slice(Math.max(from, i - RECENT - YEAR + 1), Math.max(0, i - RECENT + 1)).filter((x) => x !== null); if (i - from < RECENT + YEAR - 1 || past.length < 30) return null;
+        const base = mid(past), now = sum / n;
         return {recent: Math.exp(now), normal: Math.exp(base), k: Math.exp(now - base)};
-      });
+      }); }, at = over(g), ab = over(b, seen), both = over(g.map((x, i) => (x === null || b[i] === null ? null : x + b[i])), seen), busy = lamp(t, ab.map((x) => (x ? x.k : null)), BUSY); // 流动性乘幅度，就是成交额
       lamp(t, at.map((x) => (x ? x.k : null))).forEach((l, i) => {
-        if (at[i]) (lv[m] = lv[m] || {})[w[i].week] = Math.log(at[i].k);
+        if (at[i]) (lv[m] = lv[m] || {})[w[i].week] = Math.log(at[i].k); if (ab[i]) (la[m] = la[m] || {})[w[i].week] = Math.log(ab[i].k);
         // 币安免手续费让比特币的成交额虚高，连同被它抬高的平常水位，这段不算数
-        out.push({key: m + ' ' + w[i].week, market: m, week: w[i].week, end: iso(t[i] + 6 * DAY), log: g[i], recent: at[i] ? at[i].recent : null, normal: at[i] ? at[i].normal : null, ...l, void: m === 'BTC' && w[i].week >= '2022-07-04' && w[i].week <= '2024-05-06' ? 1 : 0});
+        out.push({key: m + ' ' + w[i].week, market: m, week: w[i].week, end: iso(t[i] + 6 * DAY), log: g[i], recent: at[i] ? at[i].recent : null, normal: at[i] ? at[i].normal : null, ...l, ...act(busy[i]), blog: b[i], range: ab[i] ? ab[i].recent : null, range_n: ab[i] ? ab[i].normal : null, turn_n: both[i] ? both[i].normal : null, void: m === 'BTC' && w[i].week >= '2022-07-04' && w[i].week <= '2024-05-06' ? 1 : 0});
       });
     }
     // 几个市场合成一类，类里先平均。整体是股票、美债、商品三类再平均，加密单独算
-    const avg = (a) => (a.some((x) => x === null || x === undefined) ? null : a.reduce((s, x) => s + x, 0) / a.length), of = (a) => (w) => avg(a.map((m) => (lv[m] || {})[w]));
+    const avg = (a) => (a.some((x) => x === null || x === undefined) ? null : a.reduce((s, x) => s + x, 0) / a.length), of = (a, v = lv) => (w) => avg(a.map((m) => (v[m] || {})[w]));
     const kind = {STK: of(['ES', 'NQ', 'RTY']), BND: of(['ZN']), CMD: of(['GC', 'CL', 'NG']), CRY: of(['BTC', 'ETH'])}; kind.ALL = (w) => avg([kind.STK(w), kind.BND(w), kind.CMD(w)]);
+    const stir = {STK: of(['ES', 'NQ', 'RTY'], la), BND: of(['ZN'], la), CMD: of(['GC', 'CL', 'NG'], la), CRY: of(['BTC', 'ETH'], la)}; stir.ALL = (w) => avg([stir.STK(w), stir.BND(w), stir.CMD(w)]);
     const all = [...new Set(out.map((r) => r.week))].sort();
     for (const m in kind) {
       const w = all.filter((x, i) => i >= all.findIndex((y) => kind[m](y) !== null)), t = w.map((x) => Date.parse(x + 'T00:00:00Z'));
-      lamp(t, w.map((x) => { const v = kind[m](x); return v === null ? null : Math.exp(v); })).forEach((l, i) => out.push({key: m + ' ' + w[i], market: m, week: w[i], end: iso(t[i] + 6 * DAY), log: null, recent: null, normal: null, ...l, void: 0}));
+      const pct = (f) => w.map((x) => { const v = f(x); return v === null ? null : Math.exp(v); }), busy = lamp(t, pct(stir[m]), BUSY);
+      lamp(t, pct(kind[m])).forEach((l, i) => out.push({key: m + ' ' + w[i], market: m, week: w[i], end: iso(t[i] + 6 * DAY), log: null, recent: null, normal: null, ...l, ...act(busy[i]), blog: null, range: null, range_n: null, turn_n: null, void: 0}));
     }
     return out;
   }
@@ -266,7 +295,7 @@ dash.calc('lights', {
 dash.calc('now', {
   inputs: ['lights'],
   title: '现在的灯',
-  description: '整体、四大类和每个市场最近一周的水位、灯、从哪天开始，两周前的水位，价格动 1% 要成交多少钱，还有 2021 年以来有百分之几的周比现在深。',
+  description: '整体、四大类和每个市场最近一周的流动性和活跃度、灯、从哪天开始，两周前的流动性，价格动 1% 要成交多少钱，一周高低点的幅度，还有 2021 年以来有百分之几的周流动性比现在好。',
   fn: (lights) => {
     const names = {ALL: '整体', STK: '股票', BND: '美债', CMD: '商品', CRY: '加密', BTC: '比特币', ETH: '以太坊', BN: '币安', OK: 'OKX', BY: 'Bybit', HL: 'HYPE', BNC: '币安只算币', OKC: 'OKX 只算币', BYC: 'Bybit 只算币', HLC: 'HYPE 只算币', ES: '标普', NQ: '纳指', RTY: '罗素', ZN: '美债', GC: '黄金', CL: '原油', NG: '天然气', NV: '英伟达', MU: '美光', SX: 'SpaceX', AP: '苹果', EU: '欧洲50', JP: '日经', CN: '沪深300', SI: '白银', ANT: 'Anthropic'}, out = [];
     const full = {ALL: '整体资本市场', BTC: '比特币现货', ETH: '以太坊现货', BN: '币安全部永续', OK: 'OKX 全部永续', BY: 'Bybit 全部永续', HL: 'Hyperliquid 全部永续', RTY: '罗素2000', ZN: '10年期美债', EU: '欧洲斯托克50', JP: '日经225'}, money = {CN: '元'}, shares = ['EU', 'JP'], listed = {ANT: '2026-11-19', SX: '2026-06-12'};
@@ -281,16 +310,19 @@ dash.calc('now', {
         out.push({market: m, name: names[m], full: full[m] || names[m], note: null, light: '无', depth: null, pct: null, end, since: null, weeks: null, recent_yi: Math.round(now * 10), normal_yi: null, recent_text: say(now) + (money[m] || '美元'), normal_text: null, age: all.length, listed: listed[m] || null, ready});
         continue;
       }
-      const whole = r.recent === null, two = all[all.indexOf(r) - 2], past = all.filter((x) => x.light && !x.void), deeper = Math.round(past.filter((x) => (whole ? x.depth > r.depth : x.recent > r.recent)).length / past.length * 100);
-      out.push({market: m, name: names[m], full: full[m] || names[m], deeper, note: note[m] || null, light: r.light, was: r.was, depth: r.depth, pct: Math.round(r.depth), before: two && two.depth !== null ? Math.round(two.depth) : null, end: r.end, since: r.since, weeks: r.weeks, ...(whole || shares.includes(m) ? {} : {recent_yi: Math.round(r.recent * 10), normal_yi: Math.round(r.normal * 10), recent_text: say(r.recent) + (money[m] || '美元'), recent_short: say(r.recent), normal_text: say(r.normal)})});
+      const whole = r.recent === null, two = all[all.indexOf(r) - 2], past = all.filter((x) => x.light && !x.void), deeper = Math.round(past.filter((x) => (whole ? x.depth > r.depth * 1.000001 : x.recent > r.recent * 1.000001)).length / past.length * 100);
+      // 刚离开差（或好）：从那一段最差（最好）的时候算起，钱数的变化占不到一半，就是「平常」自己动了
+      let drift = null; const at = all.reduce((k, x, i) => (x.light && x.flip ? i : k), -1); if (at > 0 && !whole && r.light === '中') { let i = at - 1, k = i; for (; i >= 0 && all[i].light === r.was; i--) if (r.was === '差' ? all[i].depth < all[k].depth : all[i].depth > all[k].depth) k = i; if (Math.log(all[at].recent / all[k].recent) / Math.log(all[at].depth / all[k].depth) < 0.5) drift = r.was; }
+      const pc = (x) => (x === null ? null : x >= 9.95 ? String(Math.round(x)) : x.toFixed(1));
+      out.push({market: m, name: names[m], full: full[m] || names[m], drift, deeper, note: note[m] || null, act: r.act, act_was: r.act_was, act_pct: r.act_pct === null ? null : Math.round(r.act_pct), act_since: r.act_since, act_weeks: r.act_weeks, range: pc(r.range), range_n: pc(r.range_n), light: r.light, was: r.was, depth: r.depth, pct: Math.round(r.depth), before: two && two.depth !== null ? Math.round(two.depth) : null, end: r.end, since: r.since, weeks: r.weeks, ...(whole || shares.includes(m) ? {} : {recent_yi: Math.round(r.recent * 10), normal_yi: Math.round(r.normal * 10), recent_text: say(r.recent) + (money[m] || '美元'), recent_short: say(r.recent), normal_text: say(r.normal)})});
     }
     return out;
   }
 });
 dash.calc('score', {
   inputs: ['lights'],
-  title: '灯亮了以后，水真是那样吗',
-  description: '页面上的灯（参考的四盏不算）2021 年以来的每一周：好、中、差各亮了多少时间，往后 8 周的平均水位（平常算 100），分 2021 到 2023 年和 2024 年起两段。每行后面是降档、升档的次数，和之后 8 周比之前半年真的更浅、更深的次数。',
+  title: '灯亮了以后，流动性真是那样吗',
+  description: '页面上的灯（参考的四盏不算）2021 年以来的每一周：好、中、差各亮了多少时间，往后 8 周的平均流动性（平常算 100），分 2021 到 2023 年和 2024 年起两段。每行后面是降档、升档的次数，和之后 8 周比之前半年真的更差、更好的次数。',
   fn: (lights) => {
     const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length, idx = (a) => (a.length ? Math.round(Math.exp(avg(a)) * 100) : null), n = {好: 0, 中: 0, 差: 0}, next = {}, mv = {down_ok: 0, down_n: 0, up_ok: 0, up_n: 0}; let all = 0;
     for (const m of real(litIn(lights))) {
@@ -306,6 +338,45 @@ dash.calc('score', {
       });
     }
     return ['好', '中', '差'].map((s) => ({light: s, share: Math.round(n[s] / all * 100), early: idx(next[s + 'early'] || []), late: idx(next[s + 'late'] || []), ...mv}));
+  }
+});
+dash.calc('stir', {
+  inputs: ['lights'],
+  title: '活跃度亮了以后，真是那样吗',
+  description: '页面上的市场（交易所和参考的四盏不算）2021 年以来的每一周：活跃度高、中、低各占多少时间，往后 8 周的平均幅度（平常算 100），分 2021 到 2023 年和 2024 年起两段，平均一年变几次。每行后面是流动性好、活跃度又高的周：占多少，之后 8 周的成交额和幅度是平常的百分之几，和随便哪一周往后 8 周比。',
+  fn: (lights) => {
+    const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length, idx = (a) => (a.length ? Math.round(Math.exp(avg(a)) * 100) : null), n = {高: 0, 中: 0, 低: 0}, next = {}; let all = 0, flips = 0, two = 0, twin = 0; const tw = [], bw = [], ta = [], ba = [];
+    for (const m of real(litIn(lights)).filter((x) => !VENUE.includes(x))) {
+      const w = lights.filter((r) => r.market === m);
+      w.forEach((r, i) => {
+        if (!r.act) return;
+        all++; n[r.act]++; if (r.act_flip) flips++;
+        const later = i + 8 < w.length ? w.slice(i + 1, i + 9).filter((x) => x.blog !== null) : [], good = r.light && !r.void; if (good) two++; if (good && r.light === '好' && r.act === '高') twin++;
+        if (!later.length) return;
+        const v = avg(later.map((x) => x.blog)) - Math.log(r.range_n), key = r.act + (r.week < '2024-01-01' ? 'early' : 'late'); (next[key] = next[key] || []).push(v);
+        if (good) { const u = avg(later.map((x) => x.blog + x.log)) - Math.log(r.turn_n); ta.push(u); ba.push(v); if (r.light === '好' && r.act === '高') { tw.push(u); bw.push(v); } }
+      });
+    }
+    return ['高', '中', '低'].map((s) => ({act: s, share: Math.round(n[s] / all * 100), early: idx(next[s + 'early'] || []), late: idx(next[s + 'late'] || []), per_year: (Math.round(flips / (all / 52) * 10) / 10).toFixed(1), twin: Math.round(twin / two * 100), twin_turn: idx(tw), twin_range: idx(bw), any_turn: idx(ta), any_range: idx(ba)}));
+  }
+});
+dash.calc('corner', {
+  inputs: ['lights'],
+  title: '四个角，之后 8 周怎么样',
+  description: '页面上的市场（交易所和参考的四盏不算）2021 年以来的每一周，按流动性和活跃度比平常（100）高还是低分成四个角：占多少时间，平均连着待几周，之后 8 周的平均流动性和幅度是平常的百分之几。',
+  fn: (lights) => {
+    const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length, idx = (a) => Math.round(Math.exp(avg(a)) * 100), AT = ['右上角', '左上角', '右下角', '左下角'], n = [0, 0, 0, 0], d = [[], [], [], []], g = [[], [], [], []], runs = [[], [], [], []]; let all = 0;
+    for (const m of real(litIn(lights)).filter((x) => !VENUE.includes(x))) {
+      const w = lights.filter((r) => r.market === m); let on = null, k = 0; const stop = () => { if (on !== null) runs[on].push(k); on = null; k = 0; };
+      w.forEach((r, i) => {
+        if (!r.light || !r.act || r.void) { stop(); return; }
+        const q = (r.act_pct > 100 ? 0 : 1) + (r.depth > 100 ? 0 : 2); all++; n[q]++; if (q === on) k++; else { stop(); on = q; k = 1; }
+        const later = i + 8 < w.length ? w.slice(i + 1, i + 9).filter((x) => x.blog !== null) : []; if (!later.length) return;
+        d[q].push(avg(later.map((x) => x.log)) - Math.log(r.normal)); g[q].push(avg(later.map((x) => x.blog)) - Math.log(r.range_n));
+      }); stop();
+    }
+    const stay = runs.map((a) => (a.length ? Math.round(avg(a)) : 0));
+    return AT.map((at, q) => ({at, share: Math.round(n[q] / all * 100), depth: d[q].length ? idx(d[q]) : null, range: g[q].length ? idx(g[q]) : null, stay: stay[q], stay_min: Math.min(...stay), stay_max: Math.max(...stay)}));
   }
 });
 dash.calc('tally', {
@@ -339,11 +410,11 @@ dash.draw('asof', (el) => { const r = get('BTC'); el.replaceChildren(r ? M(H('sp
 dash.draw('old', (el) => { const r = get('BTC'), n = r ? Math.floor((Date.now() - Date.parse(r.end + 'T00:00:00Z')) / 864e5) : 0; el.replaceChildren(n > 20 ? '这份数据已经 ' + n + ' 天没更新，灯可能不准了。' : ''); });
 const from = (m) => { const r = rows('lights').find((x) => x.market === m && x.light), [y, k] = (r ? r.end : '2021-01-01').split('-').map(Number); return y + ' 年' + (y > 2021 || k > 3 ? ' ' + k + ' 月' : '') + '以来'; };
 const month = (iso) => { const [y, m] = iso.split('-').map(Number); return y + ' 年 ' + m + ' 月'; };
-const between = (a, b) => month(a) + '到 ' + (a.slice(0, 4) === b.slice(0, 4) ? +b.slice(5, 7) + ' 月' : month(b)), LV = {差: 0, 中: 1, 好: 2};
+const between = (a, b) => month(a) + '到 ' + (a.slice(0, 4) === b.slice(0, 4) ? +b.slice(5, 7) + ' 月' : month(b)), LV = {差: 0, 低: 0, 中: 1, 好: 2, 高: 2};
 // 从哪天变的，到现在几周
-const since = (r, w) => { if (!r.since) return [from(r.market) + '一直是' + r.light]; const how = '从' + r.was + (LV[r.light] < LV[r.was] ? '降到' : '升到') + r.light; return [M(H('span', '', r.since.slice(0, 4) === r.end.slice(0, 4) ? cnDay(r.since, r.end) : month(r.since)), 'now', 'since', w), ...(r.weeks ? [how + '，到现在 ', span(r.weeks, 'now', 'weeks', w), ' 周'] : ['刚' + how])]; };
+const since = (r, w, k = '') => { const x = {on: r[k ? 'act' : 'light'], was: r[k + 'was'], at: r[k + 'since'], n: r[k + 'weeks']}; if (!x.at) return [from(r.market) + '一直是' + x.on]; const how = '从' + x.was + (LV[x.on] < LV[x.was] ? '降到' : '升到') + x.on; return [M(H('span', '', x.at.slice(0, 4) === r.end.slice(0, 4) ? cnDay(x.at, r.end) : month(x.at)), 'now', k + 'since', w), ...(x.n ? [how + '，到现在 ', span(x.n, 'now', k + 'weeks', w), ' 周'] : ['刚' + how])]; };
 // 往哪边走多少，灯会变
-const tip = (r) => r.light === '差' ? (r.depth >= 90 ? '已经涨回 90，变差满 8 周，就变中。' : '涨回 90，变中。') : r.light === '好' ? (r.depth <= 110 ? '已经跌到 110，变好满 8 周，就变中。' : '跌到 110，变中。') : r.depth <= 80 ? '已经跌破 80，变中满 8 周，就变差。' : r.depth >= 120 ? '已经涨过 120，变中满 8 周，就变好。' : '跌破 80 变差，涨过 120 变好。';
+const tip = (r) => r.light === '差' ? (r.depth >= 90 ? '已经涨过 90，涨回 100，或者变差满 8 周，就变中。' : '涨回 90，变中。') : r.light === '好' ? (r.depth <= 110 ? '已经跌破 110，跌回 100，或者变好满 8 周，就变中。' : '跌到 110，变中。') : r.depth <= 80 ? '已经跌破 80，变中满 8 周，就变差。' : r.depth >= 120 ? '已经涨过 120，变中满 8 周，就变好。' : '跌破 80 变差，涨过 120 变好。';
 /* 最上面：整体资本市场 */
 dash.draw('sign', (el) => {
   const r = get('ALL'), w = 'market=ALL'; if (!r) { el.replaceChildren('—'); return; }
@@ -351,32 +422,71 @@ dash.draw('sign', (el) => {
 });
 dash.draw('say', (el) => {
   const r = get('ALL'), w = 'market=ALL'; if (!r) { el.replaceChildren('—'); return; }
-  el.replaceChildren('水位 ', M(H('b', '', String(r.pct)), 'now', 'pct', w), ...(r.before === null ? [] : ['，两周前 ', span(r.before, 'now', 'before', w)]), '，平常算 100。', tip(r));
+  el.replaceChildren('流动性 ', M(H('b', '', String(r.pct)), 'now', 'pct', w), ...(r.before === null ? [] : ['，两周前 ', span(r.before, 'now', 'before', w)]), '，平常算 100。', tip(r), ...(r.act ? [H('br', ''), '活跃度', M(H('b', '', r.act), 'now', 'act', w), '，波动是平常的 ', M(H('span', '', (r.act_pct / 100).toFixed(1)), 'now', 'act_pct', w), ' 倍。'] : []));
+});
+/* 四象限，两种比法。跟平时比：十字是自己的平常，看变没变好。互相比：十字是 12 个市场的中间，看哪个更好。点是现在，尾巴是四周前 */
+let versus = false;
+const wins = (r) => Math.min(Math.round(r.depth), r.act_pct);
+dash.draw('grid', (el) => {
+  const now = rows('now'), two = real(lit1).map((m) => now.find((r) => r.market === m)).filter((r) => r && r.act); if (!two.length) { el.replaceChildren('—'); return; }
+  const W = el.clientWidth, tall = W > 480, HH = tall ? 440 : Math.round(Math.min(360, Math.max(320, W * 1.02))), edge = tall ? 44 : 40, fs = tall ? 15.5 : 14, all = rows('lights');
+  const mid = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }, cap = (v) => Math.min(Math.log(2.5), Math.max(Math.log(.4), v)), ln = Math.log;
+  const P = two.map((r) => { const w = all.filter((x) => x.market === r.market && x.light && x.act), at = (x) => (!x ? null : versus ? [ln(x.range), ln(x.recent)] : [cap(ln(x.act_pct / 100)), cap(ln(x.depth / 100))]); return {r, name: r.name, v: at(w[w.length - 1]), old: at(w[w.length - 5])}; });
+  const zero = [0, 1].map((k) => (versus ? mid(P.map((p) => p.v[k])) : 0)); P.forEach((p) => { p.v = p.v.map((x, k) => x - zero[k]); if (p.old) p.old = p.old.map((x, k) => x - zero[k]); });
+  // 十字不一定在正中：点多的那边多给地方，另一边至少留三成
+  const range = (k) => { const v = P.flatMap((p) => [p.v[k], ...(p.old ? [p.old[k]] : [])]), pad = (Math.max(...v) - Math.min(...v)) * .045; let lo = Math.min(-.15, ...v) - pad, hi = Math.max(.15, ...v) + pad; if (-lo < .4 * hi) lo = -.4 * hi; if (hi < .4 * -lo) hi = .4 * -lo; return [lo, hi]; };
+  const [xa, xb] = range(0), [ya, yb] = range(1), X = (v) => r1((v - xa) / (xb - xa) * W), Y = (v) => r1(edge + (yb - v) / (yb - ya) * (HH - edge * 2)), cx = X(0), cy = Y(0);
+  const s = S('svg', {viewBox: `0 0 ${W} ${HH}`, height: HH, role: 'img', 'aria-label': (versus ? '12 个市场互相比。' + two.map((r) => `${r.name}，价格动 1% 要 ${r.recent_text}，一周高低差 ${r.range}%`) : '跟自己平时比，平常算 100。' + two.map((r) => `${r.name}，流动性 ${r.pct}，活跃度 ${r.act_pct}`)).toString().replaceAll(',', '；')}), g = 1.5, TOP = '#C9E1EF', REST = '#EDF3F6';
+  s.append(S('rect', {x: 0, y: 0, width: cx - g, height: cy - g, fill: REST}), S('rect', {x: cx + g, y: 0, width: W - cx - g, height: cy - g, fill: TOP}), S('rect', {x: 0, y: cy + g, width: cx - g, height: HH - cy - g, fill: REST}), S('rect', {x: cx + g, y: cy + g, width: W - cx - g, height: HH - cy - g, fill: REST}));
+  // 四个角写人话。「好、差」留给灯，这里只说比十字强还是弱。挡住字的地方，点的名字要让开
+  const box = [], wide = (t, f) => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? f : f * .58), 0), c = tall ? 13.5 : 12.5, corner = (a, b, x, y, at, more) => [a, b].forEach((t, i) => { const w = wide(t, c), v = y + i * (c + 4); box.push([at === 'end' ? x - w : x, v - c, at === 'end' ? x : x + w, v + 3]); s.append(S('text', {x, y: v, 'text-anchor': at, 'font-size': c, fill: MUTE, ...more}, t)); });
+  corner('流动性较好', '活跃度较低', 9, 19, 'start'); corner('流动性较好', '活跃度较高', W - 9, 19, 'end', {fill: INK, 'font-weight': 700}); corner('流动性较差', '活跃度较低', 9, HH - 26, 'start'); corner('流动性较差', '活跃度较高', W - 9, HH - 26, 'end');
+  const dot = P.map((p) => [X(p.v[0]), Y(p.v[1])]), R = tall ? 6 : 5.5;
+  const tail = P.map((p, i) => { if (!p.old) return []; const [x, y] = dot[i], a = X(p.old[0]), b = Y(p.old[1]), d = Math.hypot(a - x, b - y); if (d < R + 3) return []; const u = (y - b) / d, v = (a - x) / d, h = 2.6; s.append(S('path', {d: `M${a} ${b}L${r1(x + u * h)} ${r1(y + v * h)}L${r1(x - u * h)} ${r1(y - v * h)}Z`, fill: '#86AEC4', stroke: '#86AEC4', 'stroke-width': .8, 'stroke-linejoin': 'round'})); return Array.from({length: Math.ceil(d / 4)}, (_, k) => [a + (x - a) * k * 4 / d, b + (y - b) * k * 4 / d]); });
+  dot.forEach(([x, y]) => s.append(S('circle', {cx: x, cy: y, r: R, fill: WATER, stroke: '#fff', 'stroke-width': 1.75})));
+  // 名字放哪边：八个位置里挑不压别的字、不压点的
+  const spot = (i, k) => { const [x, y] = dot[i], w = wide(P[i].name, fs), d = R + 4, [dx, dy, at] = [[d, fs * .36, 'start'], [-d, fs * .36, 'end'], [0, -d - 1, 'middle'], [0, d + fs * .8, 'middle'], [d - 3, -d + 2, 'start'], [-d + 3, -d + 2, 'end'], [d - 3, d + fs * .62, 'start'], [-d + 3, d + fs * .62, 'end']][k], a = at === 'start' ? x + dx : at === 'end' ? x + dx - w : x - w / 2; return {x: x + dx, y: y + dy, at, b: [a, y + dy - fs * .86, a + w, y + dy + fs * .16]}; };
+  const lap = (a, b, m = 0) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]) + m) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]) + m);
+  const cost = (i, k, on) => { const q = spot(i, k).b; let z = [0, .5, 2, 2, 3, 3, 3, 3][k]; if (q[0] < 2 || q[2] > W - 2 || q[1] < 2 || q[3] > HH - 2) z += 1e4; box.forEach((b) => { z += 30 * lap(q, b, 3); }); dot.forEach(([x, y], j) => { if (j !== i) z += 12 * lap(q, [x - R, y - R, x + R, y + R], 1); }); P.forEach((p, j) => { if (j !== i) z += 20 * lap(q, spot(j, on[j]).b, 2); }); tail.forEach((t) => t.forEach(([x, y]) => { if (x > q[0] - 2 && x < q[2] + 2 && y > q[1] - 1 && y < q[3] + 1) z += 2.2; })); if (q[0] < cx + 2 && q[2] > cx - 2) z += 12; if (q[1] < cy + 2 && q[3] > cy - 2) z += 12; return z; };
+  let best = null; for (let t = 0; t < 8; t++) { const on = P.map(() => t); for (let n = 0; n < 12; n++) P.forEach((p, i) => { let m = on[i], v = cost(i, m, on); for (let k = 0; k < 8; k++) { const u = cost(i, k, on); if (u < v - 1e-9) { v = u; m = k; } } on[i] = m; }); const sum = P.reduce((a, p, i) => a + cost(i, on[i], on), 0); if (!best || sum < best.sum) best = {sum, on}; }
+  P.forEach((p, i) => { const q = spot(i, best.on[i]); s.append(S('text', {x: r1(q.x), y: r1(q.y), 'text-anchor': q.at, 'font-size': fs, 'font-weight': 600, fill: INK, stroke: (q.b[0] + q.b[2]) / 2 > cx && (q.b[1] + q.b[3]) / 2 < cy ? TOP : REST, 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'paint-order': 'stroke'}, p.name)); });
+  // 点一下，看数字
+  const chip = H('div', 'wl-chip', ''), ring = S('circle', {r: R + 3.5, fill: 'none', stroke: INK, 'stroke-width': 1.75}); chip.style.display = 'none'; ring.style.display = 'none'; s.append(ring, S('rect', {x: 0, y: 0, width: W, height: HH, fill: 'transparent', class: 'hit'}));
+  s.addEventListener('click', (e) => { const q = s.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * W, y = (e.clientY - q.top) / q.height * HH; let i = -1, d = 44; dot.forEach(([u, v], j) => { const b = spot(j, best.on[j]).b, z = Math.min(Math.hypot(u - x, v - y), Math.hypot((b[0] + b[2]) / 2 - x, (b[1] + b[3]) / 2 - y)); if (z < d) { d = z; i = j; } }); if (i < 0) { chip.style.display = ring.style.display = 'none'; return; }
+    const r = P[i].r; ring.setAttribute('cx', dot[i][0]); ring.setAttribute('cy', dot[i][1]); ring.style.display = ''; chip.textContent = versus ? `${r.name}　动 1% 要 ${r.recent_text}　一周动 ${r.range}%` : `${r.name}　流动性 ${r.pct} ${r.light}　活跃度 ${r.act_pct} ${r.act}`; chip.style.display = ''; const w = chip.offsetWidth; chip.style.left = Math.max(0, Math.min(W - w, dot[i][0] - w / 2)) + 'px'; chip.style.top = (dot[i][1] > 60 ? dot[i][1] - 46 : dot[i][1] + 16) + 'px'; choose(r.market); });
+  // 标题说结论
+  const names = (a) => a.map((p) => p.r.name).join('、'), up = (versus ? P.filter((p) => p.v[0] > 0 && p.v[1] > 0) : P.filter((p) => wins(p.r) >= 105).sort((a, b) => wins(b.r) - wins(a.r))), close = versus ? P.slice().sort((a, b) => Math.min(...b.v) - Math.min(...a.v))[0] : P.slice().sort((a, b) => wins(b.r) - wins(a.r))[0];
+  const head = versus ? (up.length ? '两样都排前一半：' + names(up) : '没有两样都排前一半的，最近的是' + sp(close.name)) : up.length ? '两样都比平时好：' + names(up) : '没有两样都明显比平时好的，最近的是' + sp(close.name);
+  const ven = now.filter((r) => VENUE.includes(r.market) && r.light), line = ['好', '中', '差'].map((k) => [ven.filter((r) => r.light === k).map((r) => r.name).join('、'), k]).filter((x) => x[0]).map(([a, k]) => sp(a) + k).join('，');
+  const tab = ['跟平时比', '互相比'].map((t, i) => { const b = H('button', '', t, {type: 'button', 'aria-pressed': String(versus === !!i)}); b.onclick = () => { if (versus === !!i) return; versus = !!i; dash.draw('grid'); const n = document.querySelectorAll('.wl-two button')[i]; if (n) n.focus({preventScroll: true}); }; return b; });
+  const why = versus ? `${two.length} 个市场按实数摆在一起，十字是正中间。往上，同样动 1% 要的钱更多，更好进出；往右，一周动得更大。没算手续费和点差。` : '十字是自己的平常，点是现在，尾巴从四周前拖过来，贴着十字的当作没变。这张看变没变好，要挑市场看「互相比」。' + (line ? '四个交易所只看流动性：' + line + '。' : '');
+  el.replaceChildren(H('div', 'wl-two', tab, {role: 'group', 'aria-label': '跟谁比'}), H('p', 'wl-ask', head), H('div', 'wl-four', [s, chip]), H('p', 'wl-sm', '点一下看数字。' + why));
 });
 dash.draw('once', (el) => {
   const me = rows('lights').filter((x) => x.market === 'ALL' && x.light), runs = []; if (!me.length) { el.replaceChildren('—'); return; }
   me.forEach((x, i) => { if (x.light === '差' && (!i || me[i - 1].light !== '差')) runs.push([x.end, null]); if (i && x.light !== '差' && me[i - 1].light === '差') runs[runs.length - 1][1] = x.end; });
   const q = runs[runs.length - 1], n = runs.length, s = from('ALL');
-  el.textContent = !q ? s + '没差过。' : q[1] ? s + (n === 1 ? '只差过一次：' : '差过 ' + n + ' 次，最近一次是 ') + between(q[0], q[1]) + '。' : n === 1 ? s + '头一次差。' : s + '第 ' + n + ' 次差，上一次是 ' + between(runs[n - 2][0], runs[n - 2][1]) + '。';
+  el.textContent = (!q ? s + '没差过。' : q[1] ? s + (n === 1 ? '只差过一次：' : '差过 ' + n + ' 次，最近一次是 ') + between(q[0], q[1]) + '。' : n === 1 ? s + '头一次差。' : s + '第 ' + n + ' 次差，上一次是 ' + between(runs[n - 2][0], runs[n - 2][1]) + '。') + (me.some((x) => x.act === '高') ? '黑线是活跃度高的时候。' : '');
 });
 const KIND = ['STK', 'BND', 'CMD', 'CRY'];
 dash.draw('kinds', (el) => {
   const v = KIND.map(get); if (v.some((x) => !x)) { el.replaceChildren('—'); return; }
-  const W = el.clientWidth, tall = W > 480, L = tall ? 52 : 40, R = 40, bar = tall ? 20 : 16, gap = tall ? 11 : 9, top = 150, T = 19, X = (p) => r1(L + Math.min(p, top) / top * (W - L - R)), Y = (i) => T + i * (bar + gap) + (i === 3 ? 13 : 0), HH = Y(3) + bar + 5;
-  const s = S('svg', {viewBox: `0 0 ${W} ${HH}`, height: HH, role: 'img', 'aria-label': v.map((x) => x.name + '，水位 ' + x.pct).join('；')});
+  const W = el.clientWidth, tall = W > 480, L = tall ? 52 : 40, R = tall ? 104 : 92, bar = tall ? 20 : 16, gap = tall ? 11 : 9, top = 150, T = 19, X = (p) => r1(L + Math.min(p, top) / top * (W - L - R)), Y = (i) => T + i * (bar + gap) + (i === 3 ? 13 : 0), HH = Y(3) + bar + 5;
+  const s = S('svg', {viewBox: `0 0 ${W} ${HH}`, height: HH, role: 'img', 'aria-label': v.map((x) => x.name + '，流动性 ' + x.pct + '，活跃度' + x.act).join('；')});
   v.forEach((x, i) => {
     const y = Y(i), e = X(x.depth); s.append(S('text', {x: 0, y: r1(y + bar / 2 + 5), 'font-size': tall ? 16 : 14.5, fill: INK}, x.name));
     if (x.depth < 100) s.append(S('rect', {x: e, y, width: r1(X(100) - e), height: bar, fill: MUD}));
-    s.append(S('rect', {x: L, y, width: r1(e - L), height: bar, fill: WATER}), S('rect', {x: r1(e - 3), y, width: 3, height: bar, fill: '#8CCBEA'}), M(S('text', {x: W, y: r1(y + bar / 2 + 6.5), 'text-anchor': 'end', 'font-family': NUM, 'font-weight': 700, 'font-size': tall ? 22 : 19, fill: INK}, String(x.pct)), 'now', 'pct', 'market=' + x.market));
+    s.append(S('rect', {x: L, y, width: r1(e - L), height: bar, fill: WATER}), S('rect', {x: r1(e - 3), y, width: 3, height: bar, fill: '#8CCBEA'}), M(S('text', {x: W - 52, y: r1(y + bar / 2 + 6.5), 'text-anchor': 'end', 'font-family': NUM, 'font-weight': 700, 'font-size': tall ? 22 : 19, fill: INK}, String(x.pct)), 'now', 'pct', 'market=' + x.market), M(S('text', {x: W - 19, y: r1(y + bar / 2 + 5), 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': x.act === '高' ? 700 : 400, fill: INK}, x.act || ''), 'now', 'act', 'market=' + x.market));
   });
   [80, 120].forEach((p) => s.append(S('path', {d: `M${X(p)} ${T - 4}V${HH}`, stroke: '#fff', 'stroke-width': 3.5, 'stroke-opacity': .85}), S('path', {d: `M${X(p)} ${T - 4}V${HH}`, stroke: INK, 'stroke-width': 1.5}), S('text', {x: X(p), y: 11, 'text-anchor': 'middle', 'font-family': NUM, 'font-weight': 700, 'font-size': 13, fill: INK}, String(p))));
-  [['差', 40], ['中', 100], ['好', 137]].forEach(([k, p]) => s.append(S('text', {x: X(p), y: 11, 'text-anchor': 'middle', 'font-size': 12.5, fill: MUTE}, k)));
+  [['差', 40], ['中', 100], ['好', 139]].forEach(([k, p]) => s.append(S('text', {x: X(p), y: 11, 'text-anchor': 'middle', 'font-size': 12.5, fill: MUTE}, k)));
+  s.append(S('text', {x: W, y: 11, 'text-anchor': 'end', 'font-size': 12.5, fill: MUTE}, '活跃度'));
   s.append(S('path', {d: `M0 ${r1(Y(3) - 11)}H${W}`, stroke: LINE, 'stroke-width': 1}));
   el.replaceChildren(s);
 });
 dash.draw('parts', (el) => {
   const r = get('ALL'), c = get('CRY'); if (!r || !c) { el.replaceChildren('—'); return; }
-  const gap = c.pct - r.pct; el.textContent = '前三类平均，就是整体。加密体量小，单独看，' + (gap <= -15 ? '比整体浅得多。' : gap < -5 ? '比整体浅。' : gap <= 5 ? '跟整体差不多。' : gap < 15 ? '比整体深。' : '比整体深得多。');
+  const gap = c.pct - r.pct; el.textContent = '前三类平均，就是整体。加密体量小，单独看，' + (gap <= -15 ? '比整体差得多。' : gap < -5 ? '比整体差。' : gap <= 5 ? '跟整体差不多。' : gap < 15 ? '比整体好。' : '比整体好得多。');
 });
 // 没有平常水位的市场，拿同一排的英伟达、美光比
 const peers = () => ['NV', 'MU'].map(get).filter(Boolean).flatMap((q, i) => [i ? '，' : '', q.name + '要 ', M(H('span', '', q.recent_text), 'now', 'recent_text', 'market=' + q.market)]);
@@ -384,24 +494,29 @@ const peers = () => ['NV', 'MU'].map(get).filter(Boolean).flatMap((q, i) => [i ?
 const about = (c) => {
   const w = 'market=' + c.market, each = VENUE.includes(c.market) ? '每张合约都动 1%，合计' : '价格动 1%，', need = [each + '现在要成交 ', M(H('b', '', c.recent_text), 'now', 'recent_text', w)];
   if (c.depth === null) return [H('b', '', c.full), ' ', c.listed ? cnDay(c.listed, c.end) + '上市，才 ' : '才 ', span(c.age, 'now', 'age', w), ' 周，满 60 周才有灯，最早 ', M(H('span', '', month(c.ready)), 'now', 'ready', w), '。', ...need, '，', ...peers(), '。'];
-  return [H('b', '', c.full), c.note ? '（' + c.note + '） ' : ' ', ...since(c, w), '。', ...(c.recent_text ? [...need, '，平常要 ', M(H('span', '', c.normal_text), 'now', 'normal_text', w), '。'] : []), from(c.market) + '，', M(H('span', '', c.deeper + '%'), 'now', 'deeper', w), ' 的周比现在深。', tip(c)];
+  return [H('b', '', c.full), c.note ? '（' + c.note + '） ' : ' ', '流动性 ', ...since(c, w), '。', c.drift === '差' ? '不是真好了，是拿来比的那一年也变差了。' : c.drift === '好' ? '不是真差了，是拿来比的那一年变好了。' : '', ...(c.recent_text ? [...need, '，平常要 ', M(H('span', '', c.normal_text), 'now', 'normal_text', w), '。'] : []), from(c.market) + '，', M(H('span', '', c.deeper + '%'), 'now', 'deeper', w), ' 的周比现在好。', tip(c)];
 };
+const stirred = (c) => { const w = 'market=' + c.market; return [H('b', '', '活跃度'), ' ', ...since(c, w, 'act_'), '。一周高低差 ', M(H('b', '', c.range + '%'), 'now', 'range', w), '，平常 ', M(H('span', '', c.range_n + '%'), 'now', 'range_n', w), '。', calm(c)]; };
+// 活跃度已经过了线、但还没满 8 周的，说一声，不然字和数字对不上
+const calm = (c) => c.act === '高' && c.act_pct <= 110 ? '波动已经落回来了，回到平常，或者变高满 8 周，就变中。' : c.act === '低' && c.act_pct >= 90 ? '波动已经回升，回到平常，或者变低满 8 周，就变中。' : c.act === '中' && c.act_pct >= 120 ? '波动已经够大，变中满 8 周，就变高。' : c.act === '中' && c.act_pct <= 80 ? '波动已经够小，变中满 8 周，就变低。' : '';
 dash.draw('count', (el) => { el.textContent = String(real(lit1).length); });
 dash.draw('hname', (el) => { const r = cur(); el.textContent = r ? sp(r.name) : '—'; });
-dash.draw('sum', (el) => {
-  const on = real(lit1), d = rows('now').filter((r) => on.includes(r.market)).sort((a, b) => b.depth - a.depth); if (!d.length) { el.replaceChildren('—'); return; }
-  el.replaceChildren(...['好', '中', '差'].flatMap((k) => { const v = d.filter((r) => r.light === k); return [H('span', 'wl-plate' + PLATE[k], k), v.length ? H('span', '', v.map((r, i) => H('span', 'wl-nb', r.name + (i < v.length - 1 ? '、' : '')))) : H('span', 'no1', '现在没有')]; }));
-});
 dash.draw('deep', (el) => { const a = get('ES'), b = get('NG'), v = (r) => M(H('span', '', r.recent_text), 'now', 'recent_text', 'market=' + r.market); el.replaceChildren(...(a && b && a.recent_yi > b.recent_yi ? ['：标普要 ', v(a), '，天然气只要 ', v(b), '。'] : ['。'])); });
 dash.draw('moves', (el) => {
   const r = rows('score')[0], v = (f) => { const e = span(r[f], 'score', f); e.setAttribute('data-row', '0'); return e; }; if (!r) { el.replaceChildren('—'); return; }
-  el.replaceChildren('降档 ', v('down_n'), ' 次，后来 8 周真的比之前半年浅，有 ', v('down_ok'), ' 次。升档 ', v('up_n'), ' 次，真的更深，有 ', v('up_ok'), ' 次。');
+  el.replaceChildren('流动性降档 ', v('down_n'), ' 次，后来 8 周真的比之前半年差，有 ', v('down_ok'), ' 次。升档 ', v('up_n'), ' 次，真的更好，有 ', v('up_ok'), ' 次。');
+});
+
+dash.draw('twin', (el) => {
+  const c = rows('corner'); if (c.length < 4) { el.replaceChildren('—'); return; }
+  const v = (i, f) => { const e = M(H('span', '', String(c[i][f])), 'corner', f); e.setAttribute('data-row', String(i)); return e; };
+  el.replaceChildren('四象限也一样，看之后 8 周：', ...c.flatMap((r, i) => [i ? '；' : '', H('b', '', r.at), '，流动性 ', v(i, 'depth'), '，波动 ', v(i, 'range')]), '。一个市场在一个角平均待 ', v(0, 'stay_min'), ' 到 ', v(0, 'stay_max'), ' 周。');
 });
 
 /* 水位尺和水箱：一排一类，第四排只作参考，默认收起 */
 dash.draw('gauge', (el) => {
   const now = rows('now'); if (!now.length) { el.replaceChildren('—'); return; }
-  const W = el.clientWidth, tall = W > 480, plot = tall ? 144 : 105, top = 150, foot = tall ? 60 : 56, HH = plot + foot, staff = 44, x0 = staff + 5, step = (W - x0) / 6.3, bw = Math.min(step - 7, 72), fs = tall ? 24 : r1(Math.min(20, (bw - 4) / 1.75));
+  const W = el.clientWidth, tall = W > 480, plot = tall ? 144 : 105, top = 150, foot = tall ? 84 : 79, HH = plot + foot, staff = 44, x0 = staff + 5, step = (W - x0) / 6.3, bw = Math.min(step - 7, 72), fs = tall ? 24 : r1(Math.min(20, (bw - 4) / 1.75));
   const Y = (p) => r1((1 - Math.min(p, top) / top) * plot), spot = (row, i) => x0 + step * (row.at ? row.at[i] : i), X = (row, i) => r1(spot(row, i) + (step - bw) / 2);
   const kids = [], btns = []; let more = null;
   const held = el.contains(document.activeElement) ? document.activeElement : null, at = held ? [...el.querySelectorAll('.wl-row button')].indexOf(held) : -1, onMore = held && held.classList.contains('wl-more');
@@ -418,6 +533,7 @@ dash.draw('gauge', (el) => {
       [0, 2, 4].forEach((q) => { const y = y0 - u * (5 - q); if (y >= y1 - .01) s.append(S('rect', {x: a, y: r1(y), width: 13, height: r1(u), fill: WATER})); });
       if (cut) s.append(S('rect', {x: a, y: r1(y0 - u), width: 13, height: r1(u), fill: WATER}));
     }
+    [['流动性', 37.5], ['活跃度', 12]].forEach(([k, up]) => s.append(S('text', {x: 0, y: HH - up, 'font-size': 12.5, fill: MUTE}, k)));
     [120, 80].forEach((p) => s.append(S('text', {x: staff - 17, y: Y(p) + 5, 'text-anchor': 'end', 'font-family': NUM, 'font-weight': 700, 'font-size': 13.5, fill: INK}, String(p))));
     row.forEach((m, i) => {
       const x = X(line, i), r = now.find((q) => q.market === m), mid = r1(x + bw / 2);
@@ -431,14 +547,14 @@ dash.draw('gauge', (el) => {
         g.append(S('rect', {x, y, width: bw, height: r1(plot - y), fill: ref ? '#BCD8E7' : WATER}), S('rect', {x, y, width: bw, height: ref ? 2 : 3, fill: ref ? WATER : '#8CCBEA'}));
         g.append(M(S('text', {x: mid, y: plot - 9, 'text-anchor': 'middle', 'font-family': NUM, 'font-weight': 700, 'font-size': fs, fill: ref ? INK : '#fff'}, String(r.pct)), 'now', 'pct', 'market=' + m)); s.append(g);
       }
-      const light = r ? r.light : '无', b = H('button', '', [H('span', 'nm' + (r && r.name.length > 6 ? ' lat' : ''), r ? r.name : m), H('span', 'wl-plate' + (!r || r.depth === null ? ' no' : (ref ? ' ref' : '') + PLATE[light]), light)], r ? {type: 'button', 'aria-pressed': String(m === pick), 'aria-label': r.depth === null ? r.name + '，刚上市，还没有灯' : `${r.full}，${light}，水位 ${r.pct}${ref ? '，只作参考' : ''}`} : {type: 'button', 'aria-label': m});
-      if (r) M(b.lastChild, 'now', 'light', 'market=' + m);
+      const light = r ? r.light : '无', b = H('button', '', [H('span', 'nm' + (r && r.name.length > 6 ? ' lat' : ''), r ? r.name : m), H('span', 'wl-plate' + (!r || r.depth === null ? ' no' : (ref ? ' ref' : '') + PLATE[light]), light), H('span', 'ac' + (r && r.act === '高' ? ' top' : ''), (r && r.act) || '')], r ? {type: 'button', 'aria-pressed': String(m === pick), 'aria-label': r.depth === null ? r.name + '，刚上市，还没有灯' : `${r.full}，流动性${light}，${r.pct}${r.act ? '，活跃度' + r.act : ''}${ref ? '，只作参考' : ''}`} : {type: 'button', 'aria-label': m});
+      if (r) { M(b.children[1], 'now', 'light', 'market=' + m); if (r.act) M(b.lastChild, 'now', 'act', 'market=' + m); }
       b.style.left = r1(spot(line, i)) + 'px'; b.style.width = r1(step) + 'px'; b.onclick = () => { if (r) choose(m); }; btns.push(b);
     });
     [120, 80].forEach((p) => s.append(S('path', {d: `M${x0} ${Y(p)}H${wide}`, stroke: '#fff', 'stroke-width': 3.5, 'stroke-opacity': .85}), S('path', {d: `M${x0} ${Y(p)}H${wide}`, stroke: INK, 'stroke-width': 1.75})));
     s.append(S('path', {d: `M0 ${plot}H${wide}`, stroke: INK, 'stroke-width': 2}));
     box.append(s, ...btns.slice(-row.length)); kids.push(H('p', 'wl-rt', line.t), box);
-    if (row.includes(pick)) kids.push(H('p', 'wl-det', about(cur())));
+    if (row.includes(pick)) { const c = cur(); kids.push(H('p', 'wl-det', about(c))); if (c.act) kids.push(H('p', 'wl-det', stirred(c))); }
     // 成交额排得进去、但还没有灯的，说清楚谁在替它
     if (k === 1) {
       const up = row.slice(3), rank = (m) => '一二三四五'[STOCK.indexOf(m)], sub = up.filter((m) => STOCK.indexOf(m) > 2), wait = STOCK.slice(0, STOCK.indexOf(up[up.length - 1])).filter((m) => !lit1(m)).map(get).filter((r) => r && r.ready);
@@ -448,66 +564,75 @@ dash.draw('gauge', (el) => {
     if (k === 0) {
       const v = VENUE.map(get).filter((x) => x && x.recent_text).sort((x, y) => y.recent_yi - x.recent_yi), only = v.map((x) => get(x.market + 'C')); if (!v.length || !only.every(Boolean)) return;
       const n = (x, f, t) => H('td', '', M(H('span', 'wl-n', t), 'now', f, 'market=' + x.market)), up = v.filter((x, i) => x.depth - only[i].depth >= 10).map((x) => x.name);
-      const t = H('table', 'wl-v', [H('thead', '', H('tr', '', ['全部合约都动 1%', '要成交（美元）', '水位', '只算币'].map((q) => H('th', '', q)))), H('tbody', '', v.map((x, i) => H('tr', '', [H('th', '', x.name), n(x, 'recent_text', x.recent_short), n(x, 'pct', String(x.pct)), n(only[i], 'pct', String(only[i].pct))])))]);
-      kids.push(t); if (up.length) kids.push(H('p', 'wl-cmp', sp(up.join('、')) + '的水位，是股票和商品合约抬上来的。'));
+      const t = H('table', 'wl-v', [H('thead', '', H('tr', '', ['全部合约都动 1%', '要成交（美元）', '流动性', '只算币'].map((q) => H('th', '', q)))), H('tbody', '', v.map((x, i) => H('tr', '', [H('th', '', x.name), n(x, 'recent_text', x.recent_short), n(x, 'pct', String(x.pct)), n(only[i], 'pct', String(only[i].pct))])))]);
+      kids.push(t); if (up.length) kids.push(H('p', 'wl-cmp', sp(up.join('、')) + '的流动性，是股票和商品合约抬上来的。'));
     }
   });
   el.replaceChildren(...kids); if (at >= 0 && btns[at]) btns[at].focus(); else if (onMore && more) more.focus();
 });
 
-/* 水位走势：蓝色是水，露出来的是泥滩。手指按住看某一周 */
+/* 走势：蓝色是流动性，露出来的黄色是比平常少的；下面一格是活跃度。手指按住看某一周 */
 const day = (iso) => Date.parse(iso + 'T00:00:00Z'), FROM = day('2021-02-01');
 const river = (el, me, o) => {
-  const {W, L, T, plot, HH, id, label} = o, a = FROM, b = o.end, X = (v) => r1(L + (Math.max(v, a) - a) / (b - a) * (W - L));
+  const {W, L, T, plot, HH, id, label, low = 0} = o, base = T + plot + low, a = FROM, b = o.end, X = (v) => r1(L + (Math.max(v, a) - a) / (b - a) * (W - L));
   const top = Math.min(250, Math.max(150, ...me.map((r) => r.depth))) * 1.04, Y = (p) => r1(T + (1 - Math.min(p, top) / top) * plot), none = !me.length; // 250 以上不再往上画
   const s = S('svg', {viewBox: `0 0 ${W} ${HH}`, height: HH, role: 'img', 'aria-label': label});
-  if (none) s.append(S('text', {x: r1((L + W) / 2), y: r1(T + plot * .3), 'text-anchor': 'middle', 'font-size': 14, fill: MUTE}, '刚上市，还画不出水位'));
+  if (none) s.append(S('text', {x: r1((L + W) / 2), y: r1(T + plot * .3), 'text-anchor': 'middle', 'font-size': 14, fill: MUTE}, '刚上市，还画不出来'));
   else {
     const line = me.map((r) => X(day(r.end)) + ' ' + Y(r.depth)), x1 = X(day(me[0].end)), x2 = X(day(me[me.length - 1].end));
     s.append(S('clipPath', {id}, S('path', {d: `M${x1} ${T}H${x2}V${Y(100)}H${x1}Z`})), S('rect', {x: x1, y: Y(100), width: r1(x2 - x1), height: r1(Y(0) - Y(100)), fill: MUD}), S('path', {d: `M${x1} ${Y(0)}L${line.join('L')}L${x2} ${Y(0)}Z`, fill: WATER}));
   }
+  if (low) { // 活跃度
+    const q = me.filter((r) => r.act_pct !== null), t2 = T + plot + 20, h2 = low - 20, z = Math.min(200, Math.max(150, ...q.map((r) => r.act_pct))) * 1.04, y2 = (p) => r1(t2 + (1 - Math.min(p, z) / z) * h2);
+    s.append(S('text', {x: 0, y: T + 12, 'font-size': 13, fill: INK}, '流动性'), S('text', {x: 0, y: t2 + 12, 'font-size': 13, fill: INK}, '活跃度'));
+    if (q.length) s.append(S('path', {d: `M${X(day(q[0].end))} ${y2(0)}L${q.map((r) => X(day(r.end)) + ' ' + y2(r.act_pct)).join('L')}L${X(day(q[q.length - 1].end))} ${y2(0)}Z`, fill: '#5C7686'})); else s.append(S('text', {x: r1((L + W) / 2), y: r1(t2 + h2 / 2), 'text-anchor': 'middle', 'font-size': 13, fill: MUTE}, '交易所只看流动性'));
+    [120, 80].forEach((p) => s.append(S('path', {d: `M${L} ${y2(p)}H${W}`, stroke: '#fff', 'stroke-width': 3, 'stroke-opacity': .8}), S('path', {d: `M${L} ${y2(p)}H${W}`, stroke: INK, 'stroke-width': 1.25}), S('text', {x: L - 7, y: y2(p) + 5, 'text-anchor': 'end', 'font-family': NUM, 'font-weight': 700, 'font-size': 12.5, fill: INK}, String(p))));
+    s.append(S('path', {d: `M${L} ${y2(0)}H${W}`, stroke: INK, 'stroke-width': 1.5}));
+  }
   const bad = me.filter((r) => r.void); if (bad.length) { const p = X(day(bad[0].week)), q = X(day(bad[bad.length - 1].end)); s.append(S('rect', {x: p, y: T, width: r1(q - p), height: plot, fill: '#fff', 'fill-opacity': .72}), S('text', {x: r1((p + q) / 2), y: T + 14, 'text-anchor': 'middle', 'font-size': 12.5, fill: MUTE}, '不算数')); }
   [120, 80].forEach((p) => s.append(S('path', {d: `M${L} ${Y(p)}H${W}`, stroke: '#fff', 'stroke-width': 3, 'stroke-opacity': .8}), S('path', {d: `M${L} ${Y(p)}H${W}`, stroke: INK, 'stroke-width': 1.5}), S('text', {x: L - 7, y: Y(p) + 5, 'text-anchor': 'end', 'font-family': NUM, 'font-weight': 700, 'font-size': 14, fill: INK}, String(p))));
   s.append(S('path', {d: `M${L} ${Y(0)}H${W}`, stroke: INK, 'stroke-width': 1.5}));
-  for (let y = 2021; y <= new Date(b).getUTCFullYear(); y++) { const u = X(Date.UTC(y, 0, 1)), v = X(Math.min(b, Date.UTC(y + 1, 0, 1))); if (y > 2021) s.append(S('path', {d: `M${u} ${Y(0)}v5`, stroke: INK})); if (v - u > 30) s.append(S('text', {x: r1((u + v) / 2), y: Y(0) + 16, 'text-anchor': 'middle', 'font-family': NUM, 'font-weight': 700, 'font-size': 12.5, fill: MUTE}, String(y))); }
+  for (let y = 2021; y <= new Date(b).getUTCFullYear(); y++) { const u = X(Date.UTC(y, 0, 1)), v = X(Math.min(b, Date.UTC(y + 1, 0, 1))); if (y > 2021) s.append(S('path', {d: `M${u} ${base}v5`, stroke: INK})); if (v - u > 30) s.append(S('text', {x: r1((u + v) / 2), y: base + 16, 'text-anchor': 'middle', 'font-family': NUM, 'font-weight': 700, 'font-size': 12.5, fill: MUTE}, String(y))); }
   const mark = S('path', {stroke: INK, 'stroke-width': 1.5, d: ''}), chip = H('div', 'wl-chip', ''); chip.style.display = 'none';
   // 灯带：哪段好、哪段中、哪段差
   const strip = (w, y, bar, ref) => { for (let j = 0, k; j < w.length; j = k) { for (k = j; k < w.length && w[k].void === w[j].void && (w[j].void || w[k].light === w[j].light); k++); const u = X(j ? day(w[j - 1].end) : day(w[j].end) - 6048e5), v = X(day(w[k - 1].end)); s.append(S('rect', {x: u, y, width: Math.max(1, r1(v - u)), height: bar, fill: w[j].void ? '#D9E1E5' : HUE[w[j].light], 'fill-opacity': ref ? .5 : 1})); } };
+  const thin = (w, y, ref) => { for (let j = 0, k; j < w.length; j = k) { for (k = j; k < w.length && w[k].act === w[j].act; k++); if (w[j].act !== '高') continue; const u = X(j ? day(w[j - 1].end) : day(w[j].end) - 6048e5), v = X(day(w[k - 1].end)); s.append(S('rect', {x: u, y, width: Math.max(1, r1(v - u)), height: 2.5, fill: INK, 'fill-opacity': ref ? .5 : 1})); } };
   const finish = () => {
-    const pad = S('rect', {x: L, y: 0, width: W - L, height: T + plot, fill: 'transparent'}); s.append(mark, pad);
-    const show = (e) => { if (none) return; const q = s.getBoundingClientRect(), v = a + ((e.clientX - q.left) / q.width * W - L) / (W - L) * (b - a), r = me.reduce((o, x) => (Math.abs(day(x.end) - v) < Math.abs(day(o.end) - v) ? x : o)), x = X(day(r.end)); mark.setAttribute('d', `M${x} ${T}V${Y(0)}`); chip.textContent = `${cnDay(r.end)}　水位 ${Math.round(r.depth)}${r.void ? '' : '　' + r.light}`; chip.style.display = ''; const cw = chip.offsetWidth; chip.style.left = Math.max(0, Math.min(W - cw, x - cw / 2)) + 'px'; chip.style.top = '0'; };
+    const pad = S('rect', {x: L, y: 0, width: W - L, height: base, fill: 'transparent'}); s.append(mark, pad);
+    const show = (e) => { if (none) return; const q = s.getBoundingClientRect(), v = a + ((e.clientX - q.left) / q.width * W - L) / (W - L) * (b - a), r = me.reduce((o, x) => (Math.abs(day(x.end) - v) < Math.abs(day(o.end) - v) ? x : o)), x = X(day(r.end)); mark.setAttribute('d', `M${x} ${T}V${base}`); chip.textContent = `${cnDay(r.end)}　流动性 ${Math.round(r.depth)}${r.void ? '' : ' ' + r.light}${r.act ? '　活跃度 ' + Math.round(r.act_pct) + ' ' + r.act : ''}`; chip.style.display = ''; const cw = chip.offsetWidth; chip.style.left = Math.max(0, Math.min(W - cw, x - cw / 2)) + 'px'; chip.style.top = '0'; };
     const hide = () => { chip.style.display = 'none'; mark.setAttribute('d', ''); };
     pad.addEventListener('pointermove', show); pad.addEventListener('pointerdown', show); pad.addEventListener('pointerleave', hide); pad.addEventListener('pointercancel', hide);
     el.replaceChildren(s, chip);
   };
-  return {s, strip, finish};
+  return {s, strip, thin, finish};
 };
 const lit = () => rows('lights').filter((r) => r.light), last = (all) => day(all.reduce((m, r) => (r.end > m ? r.end : m), ''));
 dash.draw('over', (el) => {
   const all = lit(), me = all.filter((r) => r.market === 'ALL'); if (!me.length) { el.replaceChildren('—'); return; }
-  const W = el.clientWidth, tall = W > 480, plot = tall ? 170 : 116, T = 6, bar = tall ? 12 : 10, c = river(el, me, {W, L: 34, T, plot, HH: T + plot + 23 + bar, end: last(all), id: 'wlo', label: '整体资本市场 2021 年以来的水位'});
-  c.strip(me, T + plot + 23, bar); c.finish();
+  const W = el.clientWidth, tall = W > 480, plot = tall ? 170 : 116, T = 6, bar = tall ? 12 : 10, c = river(el, me, {W, L: 34, T, plot, HH: T + plot + 23 + bar + 5, end: last(all), id: 'wlo', label: '整体资本市场 2021 年以来的流动性'});
+  c.strip(me, T + plot + 23, bar); c.thin(me, T + plot + 23 + bar + 1.5); c.finish();
 });
 /* 选中市场的水位，和每盏灯的灯带 */
 dash.draw('hist', (el) => {
   const all = lit().filter((r) => ORDER().includes(r.market)), me = all.filter((r) => r.market === pick), now = rows('now'); if (!all.length) { el.replaceChildren('—'); return; }
-  const W = el.clientWidth, L = 62, tall = W > 480, plot = tall ? 230 : 178, T = 30, gap = tall ? 25 : 23, bar = tall ? 14 : 12, y0 = T + plot + 24, HH = y0 + ORDER().length * gap + 22;
-  const c = river(el, me, {W, L, T, plot, HH, end: last(all), id: 'wlh', label: '2021 年以来的水位和每个市场的灯'}), s = c.s;
+  const W = el.clientWidth, L = 62, tall = W > 480, plot = tall ? 230 : 178, T = 30, low = tall ? 124 : 108, gap = tall ? 27 : 25, bar = tall ? 14 : 12, y0 = T + plot + low + 24, HH = y0 + ORDER().length * gap + 22;
+  const c = river(el, me, {W, L, T, plot, low, HH, end: last(all), id: 'wlh', label: '2021 年以来的流动性、活跃度和每个市场的灯'}), s = c.s;
   ORDER().forEach((m, i) => {
     const w = all.filter((r) => r.market === m), ref = REF.includes(m), y = y0 + 6 + i * gap + (ref ? 10 : 0), on = m === pick; if (!w.length) return;
     s.append(S('text', {x: L - 7, y: y + bar / 2 + 5, 'text-anchor': 'end', 'font-size': 13, 'font-weight': on ? 700 : 400, fill: on ? INK : MUTE}, (now.find((r) => r.market === m) || {name: m}).name));
-    c.strip(w, y, bar, ref);
-    if (on) s.append(S('rect', {x: L - 1.5, y: y - 2.5, width: r1(W - L + 1.5), height: bar + 5, fill: 'none', stroke: INK, 'stroke-width': 1.5}));
+    c.strip(w, y, bar, ref); c.thin(w, y + bar + 1.5, ref);
+    if (on) s.append(S('rect', {x: L - 1.5, y: y - 2.5, width: r1(W - L + 1.5), height: bar + 9, fill: 'none', stroke: INK, 'stroke-width': 1.5}));
     const hit = S('rect', {x: 0, y: y - (gap - bar) / 2, width: W, height: gap, fill: 'transparent', class: 'hit'}); hit.addEventListener('click', () => choose(m)); s.append(hit);
   });
   c.finish();
 });
 
 [['peryear', 'per_year'], ['naive', 'naive']].forEach(([n, f]) => dash.draw(n, (el) => { const r = rows('tally')[0]; if (!r) { el.replaceChildren('—'); return; } const e = span(r[f], 'tally', f); e.setAttribute('data-row', '0'); el.replaceChildren(e); }));
-dash.draw('cell', (el) => {
-  const r = rows('score')[+el.dataset.p], f = el.dataset.f; if (!r || r[f] === null) { el.replaceChildren('—'); return; }
-  const e = M(H('span', 'wl-n', String(r[f])), 'score', f); e.setAttribute('data-row', el.dataset.p); el.replaceChildren(...(f === 'share' ? [e, '% 的周'] : [e]));
-});
+dash.draw('peract', (el) => { const r = rows('stir')[0]; if (!r) { el.replaceChildren('—'); return; } const e = span(r.per_year, 'stir', 'per_year'); e.setAttribute('data-row', '0'); el.replaceChildren(e); });
+[['cell', 'score'], ['cella', 'stir']].forEach(([n, from]) => dash.draw(n, (el) => {
+  const r = rows(from)[+el.dataset.p], f = el.dataset.f; if (!r || r[f] === null) { el.replaceChildren('—'); return; }
+  const e = M(H('span', 'wl-n', String(r[f])), from, f); e.setAttribute('data-row', el.dataset.p); el.replaceChildren(...(f === 'share' ? [e, '% 的周'] : [e]));
+}));
 </script>
 </body>
 </html>
