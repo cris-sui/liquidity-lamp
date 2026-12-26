@@ -48,14 +48,14 @@ def reading(g):      # 照定义直接加：每周的分量是 0.5 的（隔了�
     return out
 
 
-def lamp(points, name=FLOW):   # points：每周的读数，平常是 100
-    out = []; on = was = at = None; went = 0
+def lamp(points, name=FLOW):   # points：每周的读数，平常是 100。流动性 130 以上算好，活跃度 120 以上算高
+    top = 130 if name == FLOW else 120; out = []; on = was = at = None; went = 0
     for i, p in enumerate(points):
         if p is None: out.append(None); continue
-        zone = name[0] if p <= 80 else name[2] if p >= 120 else '中'; change = 0
+        zone = name[0] if p <= 80 else name[2] if p >= top else '中'; change = 0
         if on is None: on = zone
         else:
-            want = on if (on == name[0] and p < 90) or (on == name[2] and p > 110) else zone
+            want = on if (on == name[0] and p < 90) or (on == name[2] and p > top - 10) else zone
             if want != on:
                 step = 1 if name.index(want) > name.index(on) else -1; home = want == '中' and (half(p) <= 100 if on == name[2] else half(p) >= 100)
                 if at is None or step == went or i - at >= 8 or home: was, on, at, went, change = on, want, i, step, step
@@ -90,7 +90,7 @@ for m in lit:
 same('没有灯的', sorted(r['market'] for r in J['now'] if r['depth'] is None), sorted(m for m in L if m not in lit and any(x is not None for x in L[m][4])))
 def groups(T, name):
     lv = {m: {w: None if p is None else math.log(p / 100) for w, p in zip(T[m][0], T[m][2])} for m in T}; weeks = sorted(set().union(*lv.values())); mean = lambda v: None if any(x is None for x in v) else st.mean(v)
-    G = {c: {w: mean([lv[m].get(w) for m in ms]) for w in weeks} for c, ms in dict(STK=['ES', 'NQ', 'RTY'], BND=['ZN'], CMD=['GC', 'CL', 'NG'], CRY=['BTC', 'ETH']).items()}
+    G = {c: {w: mean([lv[m].get(w) for m in ms]) for w in weeks} for c, ms in dict(STK=['ES', 'NQ', 'RTY', 'CN'], BND=['ZN'], CMD=['GC', 'CL'], CRY=['BTC', 'ETH']).items()}
     G['ALL'] = {w: mean([G[c][w] for c in ('STK', 'BND', 'CMD')]) for w in weeks}; out = {}
     for m, o in G.items(): pts = [None if o[w] is None else 100 * math.exp(o[w]) for w in weeks]; out[m] = weeks, pts, lamp(pts, name)
     return out
@@ -102,7 +102,7 @@ every = lambda T, G: {(m, str(x[0][i] + SUN), y[0]) for m, x in T.items() for i,
 flips = every(L, GL); same('流动性每一次变灯', len({tuple(x) for x in J['flips']} ^ flips), 0); same('活跃度每一次变灯', len({tuple(x) for x in J['stirs']} ^ every(B, GB)), 0)
 
 # 「灯亮了以后，真是那样吗」「四象限也一样」和「一年变几次」
-stocks = [m for m in ('NV', 'MU', 'ANT', 'SX', 'AP') if m in lit][:3]; real = ['BTC', 'ETH', 'BN', 'OK', 'BY', 'HL', 'ES', 'NQ', 'RTY', *stocks, 'ZN', 'GC', 'CL', 'NG']; same('上板子的', J['shown'], real)
+stocks = [m for m in ('NV', 'MU', 'ANT', 'SX', 'AP') if m in lit][:3]; real = ['BTC', 'ETH', 'BN', 'OK', 'BY', 'HL', 'ES', 'NQ', 'RTY', *stocks, 'ZN', 'GC', 'CL', 'CN']; same('上板子的', J['shown'], real)
 geo = lambda v: half(100 * math.exp(st.mean(v))); rows = collections.Counter(); T = collections.defaultdict(list); mv = [0] * 4; fl = wk = pl = al = 0
 for m in real:
     ws, R, pts, s, g = L[m]
@@ -115,7 +115,7 @@ for m in real:
     keep = [(q, x) for w, q, x in zip(ws, g, s) if not void(m, w)]; on = None
     for i, (q, x) in enumerate(keep):
         if q is None or i < 52: continue
-        k = math.exp(q - st.median(y for y, _ in keep[i - 52:i] if y is not None)); z = '差' if k <= .8 else '好' if k >= 1.2 else '中'
+        k = math.exp(q - st.median(y for y, _ in keep[i - 52:i] if y is not None)); z = '差' if k <= .8 else '好' if k >= 1.3 else '中'
         if x: al += 1; pl += on is not None and on != z
         on = z
 for r in J['score']: same('检验表 流动性' + r['light'], [r['share'], r['early'], r['late'], r['down_ok'], r['down_n'], r['up_ok'], r['up_n']], [half(100 * rows[r['light']] / wk), *[geo(T[r['light'], y]) for y in (True, False)], *mv])
@@ -139,6 +139,15 @@ for m in real:
 al = sum(rows.values())
 for r in J['stir']: same('检验表 活跃度' + r['act'], [r['share'], r['early'], r['late']], [half(100 * rows[r['act']] / al), *[geo(T[r['act'], y]) for y in (True, False)]]); same('活跃度一年几次', abs(float(r['per_year']) - fl / (al / 52)) < .06, True)
 for r in J['corner']: c = r['at']; same('四象限 ' + c, [r['share'], r['depth'], r['range'], r['stay']], [half(100 * corner[c] / sum(corner.values())), geo(C[c][0]), geo(C[c][1]), half(st.mean(stay[c]))])
+
+# 五条规律底下「现在碰上的」
+turned = lambda s: (lambda i: None if s[i][2] is None else i - s[i][2])(max(j for j, x in enumerate(s) if x))
+def state(m):        # 流动性的灯、读数、变了几周，活跃度的灯、读数、变了几周
+    (s, p), (b, q) = [((G[m][2], G[m][1]) if m == 'ALL' else (T[m][3], T[m][2])) if m == 'ALL' or m in T else (None, None) for T, G in ((L, GL), (B, GB))]
+    f = lambda s, p: (None, None, None) if not s or not any(s) else ([x for x in s if x][-1][0], half([x for x in p if x is not None][-1]), turned(s)); return f(s, p) + f(b, q)
+fact = {m: state(m) for m in ['ALL', *real]}
+want = [[m for m, (a, p, n, b, q, k) in fact.items() if b == '高' and k is not None and k < 8 and a != '差' and p < 100], [m for m, (a, p, n, b, q, k) in fact.items() if a == '差' and b == '高'], [m for m, (a, p, *_) in fact.items() if a == '差' and p <= 60], [m for m, (a, p, n, *_) in fact.items() if a == '差' and n is not None and n < 3 and m != 'ALL'], [m for m, (a, p, n, b, q, k) in fact.items() if b and min(p, q) >= 105]]
+for k in range(5): same(f'第 {k + 1} 条规律碰上的', J['hits'][k], want[k])
 
 # update.py：写简报用的灯和四象限那两句。再试一遍只有 2025 年 7 月以后的数据时（Claude 那边就是这样），接着算出来的一不一样
 full = update.Board({d(r['week']): r for r in new}, old); short = update.Board({d(r['week']): r for r in new}); same('update.py 上板子的', sorted(full.shown()), sorted(real))

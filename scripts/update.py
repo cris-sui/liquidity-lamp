@@ -24,23 +24,24 @@ epoch = lambda d: int(dt.datetime(d.year, d.month, d.day, tzinfo=UTC).timestamp(
 YAHOO = dict(BTC='BTC-USD', ETH='ETH-USD', ES='ES=F', NQ='NQ=F', RTY='RTY=F', ZN='ZN=F', GC='GC=F', CL='CL=F', NG='NG=F', NV='NVDA', MU='MU', ANT='ANT', SX='SPCX', AP='AAPL', JP='^N225', EU='^STOXX50E')
 SIZE = dict(ES=50, NQ=20, RTY=50, ZN=1000, GC=100, CL=1000, NG=10000)            # 一张期货合约是多少倍的价格
 VENUE = ['BN', 'OK', 'BY', 'HL']                                                 # 交易所：每格两个数（全部合约, 只算币）
-NAME = dict(ALL='整体资本市场', BTC='比特币', ETH='以太坊', BN='币安', OK='OKX', BY='Bybit', HL='HYPE', ES='标普', NQ='纳指', RTY='罗素', ZN='美债', GC='黄金', CL='原油', NG='天然气', NV='英伟达', MU='美光', ANT='Anthropic', SX='SpaceX', AP='苹果')
-LABEL = {**NAME, 'EU': '欧洲50', 'JP': '日经', 'CN': '沪深300', 'SI': '白银'}
+NAME = dict(ALL='整体资本市场', BTC='比特币', ETH='以太坊', BN='币安', OK='OKX', BY='Bybit', HL='HYPE', ES='标普', NQ='纳指', RTY='罗素', ZN='美债', GC='黄金', CL='原油', CN='沪深300', NV='英伟达', MU='美光', ANT='Anthropic', SX='SpaceX', AP='苹果')
+LABEL = {**NAME, 'EU': '欧洲50', 'JP': '日经', 'NG': '天然气', 'SI': '白银'}
 STOCK = ['NV', 'MU', 'ANT', 'SX', 'AP']                                          # 按 2026 年 12 月的成交额排。没满 60 周的先不上，后面的递补，一共上三只
-CLASS = dict(股票=['ES', 'NQ', 'RTY'], 美债=['ZN'], 商品=['GC', 'CL', 'NG'], 加密=['BTC', 'ETH'])   # 整体只用前三类
+CLASS = dict(股票=['ES', 'NQ', 'RTY', 'CN'], 美债=['ZN'], 商品=['GC', 'CL'], 加密=['BTC', 'ETH'])   # 整体只用前三类
+YUAN = 6.7                                                                       # 沪深300 是人民币，互相比的时候按这个折成美元
 EVERY = [*YAHOO, 'CN', 'SI', *VENUE]
 # 交易所里哪些合约是币、哪些是股票和商品：大的写死，其余看周末，周末日均成交不到平日 35% 的算股票和商品
 COIN = 'BTC ETH SOL XRP BNB DOGE HYPE ZEC ADA SUI LINK'.split()
 GOODS = 'XAU XAG XAUT PAXG CL BZ SPY QQQ'.split()
 STABLE = 'USDC USDE FDUSD TUSD USD1 USDS USDP BUSD DAI PYUSD RLUSD'.split()
 # ---------------------------------------------------------------- 规则
-LOW, HIGH, STAY, HOLD, RECENT, YEAR, FADE, STEP, BUSY = .8, 1.2, .1, 8, 8, 52, .5 ** .25, '差中好', '低中高'      # FADE：每往前一周，分量乘这个数，四周减一半
+LOW, HIGH, ACTIVE, STAY, HOLD, RECENT, YEAR, FADE, STEP, BUSY = .8, 1.3, 1.2, .1, 8, 8, 52, .5 ** .25, '差中好', '低中高'      # HIGH 是流动性好的线，ACTIVE 是活跃度高的线。FADE：每往前一周，分量乘这个数，四周减一半
 QUIET = ['ES', 'NQ', 'RTY', 'ZN', 'GC', 'CL', 'NG', *STOCK, 'EU', 'JP', 'SI']    # 有圣诞、元旦的那两周，这些市场冷清，不算
 # 没有完整历史的时候（Claude 那边只存 2025 年 7 月以后的），从 2026-12-20 收周的灯接着算：灯、从哪天开始、那次是升还是降。
 # 好和差后面多两个数，是这一段里最好（最差）那周的读数和钱数（取对数），用来看它以后变中是真变了，还是「平常」自己动了
 FROZEN = dt.date(2026, 12, 14)
-STATE = dict(ALL='中 2026-04-05 降', BTC='差 2026-03-01 降 -0.5738 2.9003', ETH='差 2026-11-29 降 -0.6124 1.7677', BN='中 2026-11-29 降', OK='差 2026-12-06 降 -0.2318 2.3515', BY='差 2026-11-22 降 -0.3474 1.8070', HL='中 2026-12-20 降', ES='中 2026-11-22 降', NQ='中 2026-11-08 降', RTY='中 2026-11-15 降', ZN='差 2026-11-15 降 -0.2419 6.9376', GC='中 2026-11-15 降', CL='中 2026-12-13 降', NG='中 2026-11-01 降', NV='差 2026-11-29 降 -0.2749 2.7097', MU='中 2026-12-13 降', AP='中 2026-02-15 降')
-STIR = dict(ALL='高 2026-11-15 升', BTC='高 2026-11-29 升', ETH='高 2026-12-06 升', ES='高 2026-11-15 升', NQ='高 2026-11-08 升', RTY='中 2026-11-08 升', ZN='高 2026-11-08 升', GC='中 2026-11-22 升', CL='中 2026-11-01 降', NG='高 2026-11-29 升', NV='高 2026-11-15 升', MU='高 2026-11-29 升', AP='中 2026-09-27 降')        # 活跃度
+STATE = dict(ALL='中 2026-03-29 降', BTC='差 2026-03-01 降 -0.5738 2.9003', ETH='差 2026-11-29 降 -0.6124 1.7677', BN='中 2026-05-17 升', OK='差 2026-12-06 降 -0.2318 2.3515', BY='差 2026-11-22 降 -0.3474 1.8070', HL='中 2026-11-29 降', ES='中 2026-11-22 降', NQ='中 2026-03-29 降', RTY='中 2026-10-25 降', ZN='差 2026-11-15 降 -0.2419 6.9376', GC='中 2026-09-20 升', CL='中 2026-09-27 升', NG='中 2026-06-14 升', NV='差 2026-11-29 降 -0.2749 2.7097', MU='中 2026-12-06 降', AP='中 2026-01-11 降', CN='差 2026-10-04 降 -0.5921 6.3750')
+STIR = dict(ALL='高 2026-11-22 升', BTC='高 2026-11-29 升', ETH='高 2026-12-06 升', ES='高 2026-11-15 升', NQ='高 2026-11-08 升', RTY='中 2026-11-08 升', ZN='高 2026-11-08 升', GC='中 2026-11-22 升', CL='中 2026-11-01 降', NG='高 2026-11-29 升', NV='高 2026-11-15 升', MU='高 2026-11-29 升', AP='中 2026-09-27 降', CN='中 2026-12-20 降')        # 活跃度
 LINK = os.environ.get('PAGE_URL') or 'https://claude.ai/artifact/Q4xMRnZkcuaVPUMZVVHFnh'
 
 # ---------------------------------------------------------------- 取数
@@ -244,17 +245,17 @@ class Board:
                 if j >= RECENT + YEAR - 1 and len(past) >= 30: usual[w] = st.median(past); out[w] = total / n - usual[w]
         self.memo[key] = out; return out
     def lamps(self, m, busy=False):
-        """[(周, 灯, 读数的对数)]。差灯涨回 90 才离开，好灯跌到 110 才离开；变了以后 8 周内不掉头，除非已经回到 100，往同一个方向可以接着变"""
-        L = self.level(m, busy=busy); name, state = (BUSY, STIR) if busy else (STEP, STATE); out = []; on = at = None; way = 0
+        """[(周, 灯, 读数的对数)]。差灯涨回 90 才离开，好灯跌到 120（活跃度高是 110）才离开；变了以后 8 周内不掉头，除非已经回到 100，往同一个方向可以接着变"""
+        L = self.level(m, busy=busy); name, state, top = (BUSY, STIR, ACTIVE) if busy else (STEP, STATE, HIGH); out = []; on = at = None; way = 0
         rows = sorted(set().union(*self.G.values())) if m in CLASS or m == 'ALL' else sorted((self.R if busy else self.G)[m]); spot = {w: i for i, w in enumerate(rows)}; go_from = None
         if not self.full and m in state:     # Anthropic、SpaceX 的数据从上市起就全，不用起点
             on, d, u = state[m].split()[:3]; at = monday(D(d)); way = 1 if u == '升' else -1; go_from = FROZEN
         for w in sorted(L):
             if go_from and w <= go_from: continue
-            k = math.exp(L[w]); zone = name[0 if k <= LOW else 2 if k >= HIGH else 1]
+            k = math.exp(L[w]); zone = name[0 if k <= LOW else 2 if k >= top else 1]
             if on is None: on = zone
             else:
-                want = on if on == name[0] and k < LOW + STAY or on == name[2] and k > HIGH - STAY else zone; go = (name.index(want) > name.index(on)) - (name.index(want) < name.index(on)); home = want == '中' and (pct(L[w]) <= 100 if on == name[2] else pct(L[w]) >= 100)
+                want = on if on == name[0] and k < LOW + STAY or on == name[2] and k > top - STAY else zone; go = (name.index(want) > name.index(on)) - (name.index(want) < name.index(on)); home = want == '中' and (pct(L[w]) <= 100 if on == name[2] else pct(L[w]) >= 100)
                 if go and (at is None or go == way or spot[w] - spot.get(at, -99) >= HOLD or home): on, at, way = want, w, go
             out.append((w, on, L[w]))
         return out
@@ -286,12 +287,12 @@ def brief(board, before, late=()):
     way = lambda a, b, step: f'从{a}{"升" if step.index(b) > step.index(a) else "降"}到{b}'
     # 整体
     a, b = flow['ALL']; ws = sorted(board.W); k = ws.index(w) - 2
-    T.append(f'整体资本市场{way(a, b, STEP) if a != b else "还是" + b}，流动性 {pct(L[w])}' + (f'，两周前 {pct(L[ws[k]])}' if k >= 0 and ws[k] in L else '') + f'；活跃度{stir["ALL"][1]}，波动是平常的 {math.exp(last("ALL", True)):.1f} 倍。流动性平常算 100，120 以上好，80 以下差。')
+    T.append(f'整体资本市场{way(a, b, STEP) if a != b else "还是" + b}，流动性 {pct(L[w])}' + (f'，两周前 {pct(L[ws[k]])}' if k >= 0 and ws[k] in L else '') + f'；活跃度{stir["ALL"][1]}，波动是平常的 {math.exp(last("ALL", True)):.1f} 倍。流动性平常算 100，130 以上好，80 以下差。')
     T.append('，'.join(f'{c} {pct(last(c))}' for c in CLASS) + '。')
     # 四象限的两句话，跟页面上的标题一样
     weak = {m: min(pct(last(m)), pct(last(m, True))) for m in pair}; rank = sorted(pair, key=lambda m: -weak[m]); up = [m for m in rank if weak[m] >= 105]
     T.append('跟平时比：' + (f'两样都比平时好的有{space(names(up))}。' if up else f'没有两样都明显比平时好的，最近的是{NAME[rank[0]]}。'))
-    real = {m: [(lambda key: board.level(m, busy=b)[max(board.level(m, busy=b))] + board.base[key][max(board.base[key])])((m, False, b)) for b in (True, False)] for m in pair}; half = [st.median(v[i] for v in real.values()) for i in (0, 1)]; gap = {m: min(v[0] - half[0], v[1] - half[1]) for m, v in real.items()}; top = [m for m in pair if gap[m] > 0]
+    real = {m: [(lambda key: board.level(m, busy=b)[max(board.level(m, busy=b))] + board.base[key][max(board.base[key])])((m, False, b)) - (math.log(YUAN) if m == 'CN' and not b else 0) for b in (True, False)] for m in pair}; half = [st.median(v[i] for v in real.values()) for i in (0, 1)]; gap = {m: min(v[0] - half[0], v[1] - half[1]) for m, v in real.items()}; top = [m for m in pair if gap[m] > 0]
     T.append('互相比：' + (f'两样都排前一半的是{space(names(top))}。' if top else f'没有两样都排前一半的，最近的是{NAME[max(pair, key=lambda m: gap[m])]}。'))
     # 变了的灯
     def moved(D, step):
